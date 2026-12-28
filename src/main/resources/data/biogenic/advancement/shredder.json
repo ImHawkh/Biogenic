@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:power_plant",
+  "display": {
+    "icon": {
+      "id": "biogenic:shredder"
+    },
+    "title": {
+      "translate": "advancements.biogenic.shredder.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.shredder.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:shredded_waste"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

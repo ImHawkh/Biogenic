@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DUD",
+    "USU",
+    "DUD"
+  ],
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "U": {
+      "item": "biogenic:advanced_power_cable"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    }
+  },
+  "result": {
+    "id": "biogenic:elite_power_cable",
+    "count": 4
+  }
+}

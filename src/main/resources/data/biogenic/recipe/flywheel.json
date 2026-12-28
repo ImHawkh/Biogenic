@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZIZ",
+    "IMI",
+    "ZIZ"
+  ],
+  "key": {
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    }
+  },
+  "result": {
+    "id": "biogenic:flywheel",
+    "count": 1
+  }
+}

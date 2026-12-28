@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "biogenic:plant_casing"
+    },
+    {
+      "item": "biogenic:gas_pipe"
+    },
+    {
+      "item": "biogenic:gas_pipe"
+    }
+  ],
+  "result": {
+    "id": "biogenic:gas_port",
+    "count": 1
+  }
+}

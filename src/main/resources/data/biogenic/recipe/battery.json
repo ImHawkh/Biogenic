@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "XHX",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "X": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    }
+  },
+  "result": {
+    "id": "biogenic:battery",
+    "count": 1
+  }
+}

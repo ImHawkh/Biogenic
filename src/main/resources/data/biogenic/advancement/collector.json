@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:conveyor",
+  "display": {
+    "icon": {
+      "id": "biogenic:waste_collector"
+    },
+    "title": {
+      "translate": "advancements.biogenic.collector.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.collector.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:waste_collector"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

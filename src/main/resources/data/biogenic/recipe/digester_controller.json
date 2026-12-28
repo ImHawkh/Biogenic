@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SKS",
+    "ZHZ",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "K": {
+      "item": "minecraft:composter"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "biogenic:digester_controller",
+    "count": 1
+  }
+}

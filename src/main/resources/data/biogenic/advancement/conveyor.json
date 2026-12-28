@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:root",
+  "display": {
+    "icon": {
+      "id": "biogenic:conveyor_belt"
+    },
+    "title": {
+      "translate": "advancements.biogenic.conveyor.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.conveyor.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:conveyor_belt"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

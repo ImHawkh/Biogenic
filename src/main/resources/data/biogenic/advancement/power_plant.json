@@ -1,0 +1,20 @@
+{
+  "parent": "biogenic:digester",
+  "display": {
+    "icon": {
+      "id": "biogenic:power_plant_controller"
+    },
+    "title": {
+      "translate": "advancements.biogenic.power_plant.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.power_plant.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "biogenic:power_plant_complete"
+    }
+  }
+}

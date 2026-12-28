@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "SHM"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:hopper"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    }
+  },
+  "result": {
+    "id": "biogenic:waste_collector",
+    "count": 1
+  }
+}

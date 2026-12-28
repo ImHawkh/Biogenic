@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:digester",
+  "display": {
+    "icon": {
+      "id": "biogenic:compost"
+    },
+    "title": {
+      "translate": "advancements.biogenic.compost.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.compost.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:compost"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

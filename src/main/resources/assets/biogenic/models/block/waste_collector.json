@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "biogenic:block/waste_collector_side",
+    "top": "biogenic:block/waste_collector_top",
+    "bottom": "biogenic:block/waste_collector_bottom"
+  }
+}

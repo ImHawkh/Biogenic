@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "biogenic:block/digester_controller",
+    "side": "biogenic:block/plant_casing",
+    "top": "biogenic:block/plant_casing"
+  }
+}

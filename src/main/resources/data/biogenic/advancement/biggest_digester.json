@@ -1,0 +1,20 @@
+{
+  "parent": "biogenic:digester",
+  "display": {
+    "icon": {
+      "id": "biogenic:plant_glass"
+    },
+    "title": {
+      "translate": "advancements.biogenic.biggest_digester.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.biggest_digester.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "biogenic:biggest_digester_complete"
+    }
+  }
+}

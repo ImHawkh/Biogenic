@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "output=false": {
+      "model": "biogenic:block/advanced_item_port_input"
+    },
+    "output=true": {
+      "model": "biogenic:block/advanced_item_port_output"
+    }
+  }
+}

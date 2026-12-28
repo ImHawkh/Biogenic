@@ -1,0 +1,487 @@
+package biogenic.test;
+
+import biogenic.Biogenic;
+import biogenic.InfoSource;
+import biogenic.multiblock.ControllerBlock;
+import biogenic.multiblock.DigesterBlockEntity;
+import biogenic.multiblock.ItemPortBlock;
+import biogenic.registry.ModBlocks;
+import biogenic.registry.ModComponents;
+import biogenic.registry.ModFluids;
+import biogenic.registry.ModItems;
+import biogenic.shredder.ShredderBlock;
+import biogenic.shredder.ShredderBlockEntity;
+import biogenic.storage.BatteryBlockEntity;
+import biogenic.storage.GasTankBlockEntity;
+import biogenic.storage.StorageBlock;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/** Shredder, gas tank, battery and advancements. */
+@GameTestHolder(Biogenic.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class MachineGameTests {
+    private static final String ROOM = "test_room";
+    private static final BlockPos POS = new BlockPos(5, 1, 5);
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        helper.assertTrue(condition, message);
+    }
+
+    private static ShredderBlockEntity shredder(GameTestHelper helper, int energy) {
+        helper.setBlock(POS, ModBlocks.SHREDDER.get().defaultBlockState().setValue(ShredderBlock.FACING, Direction.EAST));
+        ShredderBlockEntity shredder = helper.getBlockEntity(POS);
+        shredder.energy().receiveEnergy(energy, false);
+        return shredder;
+    }
+
+    private static IItemHandler items(GameTestHelper helper, BlockPos pos, Direction side) {
+        return helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), side);
+    }
+
+    private static IFluidHandler gas(GameTestHelper helper, BlockPos pos, Direction side) {
+        return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), side);
+    }
+
+    private static IEnergyStorage energy(GameTestHelper helper, BlockPos pos, Direction side) {
+        return helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(pos), side);
+    }
+
+    private static FluidStack biogas(int amount) {
+        return new FluidStack(ModFluids.BIOGAS.get(), amount);
+    }
+
+    private static int insert(GameTestHelper helper, Item item, int count) {
+        return count - ItemHandlerHelper.insertItemStacked(items(helper, POS, Direction.WEST), new ItemStack(item, count), false).getCount();
+    }
+
+    private static int count(GameTestHelper helper, BlockPos pos, Item item) {
+        return helper.<BarrelBlockEntity>getBlockEntity(pos).countItem(item);
+    }
+
+    private static String info(BlockEntity source) {
+        List<String> lines = new ArrayList<>();
+        ((InfoSource) source).addInfo(line -> lines.add(line.getString()));
+        return String.join("; ", lines);
+    }
+
+    // --- Shredder ---
+
+    @GameTest(template = ROOM, timeoutTicks = 400)
+    public static void shredderKeepsTheExactValue(GameTestHelper helper) {
+        ShredderBlockEntity shredder = shredder(helper, 400_000);
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        helper.setBlock(POS.west(), Blocks.BARREL);
+        insert(helper, Items.ROTTEN_FLESH, 4);
+        insert(helper, Items.OAK_LEAVES, 6);
+        helper.startSequence().thenIdle(215).thenExecute(() -> {
+            // 4 flesh make 4, 4 leaves make 1. Two leaves are half of another one.
+            check(helper, count(helper, POS.east(), ModItems.SHREDDED_WASTE.get()) == 5, "expected 5, got "
+                    + count(helper, POS.east(), ModItems.SHREDDED_WASTE.get()));
+            check(helper, shredder.energy().getEnergyStored() == 300_000, "20,000 FE each, left " + shredder.energy().getEnergyStored());
+            check(helper, shredder.status() == ShredderBlockEntity.Status.IDLE, "should wait for more, but is " + shredder.status());
+            check(helper, count(helper, POS.west(), ModItems.SHREDDED_WASTE.get()) == 0, "waste only leaves at the front");
+            insert(helper, Items.OAK_LEAVES, 2);
+        }).thenIdle(50).thenExecute(() ->
+                check(helper, count(helper, POS.east(), ModItems.SHREDDED_WASTE.get()) == 6, "the half has to be kept")
+        ).thenSucceed();
+    }
+
+    private static void upgrade(GameTestHelper helper, Player player, Item item) {
+        ItemStack stack = new ItemStack(item, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos target = helper.absolutePos(POS);
+        item.onItemUseFirst(stack, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false)));
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 500)
+    public static void shredderUpgradesDoubleAndTripleTheSpeed(GameTestHelper helper) {
+        ShredderBlockEntity shredder = shredder(helper, 400_000);
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Item advanced = ModItems.ADVANCED_SHREDDER_UPGRADE.get();
+        Item elite = ModItems.ELITE_SHREDDER_UPGRADE.get();
+        upgrade(helper, player, elite);
+        helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.BASIC);
+        check(helper, player.getMainHandItem().getCount() == 2, "an upgrade that does not fit is kept");
+        insert(helper, Items.ROTTEN_FLESH, 64);
+        // 130 ticks each, with some room for handing the waste over.
+        helper.startSequence().thenIdle(130).thenExecute(() -> {
+            check(helper, count(helper, POS.east(), ModItems.SHREDDED_WASTE.get()) == 3, "basic makes 3, got " + count(helper, POS.east(), ModItems.SHREDDED_WASTE.get()));
+            upgrade(helper, player, advanced);
+            upgrade(helper, player, advanced);
+            check(helper, player.getMainHandItem().getCount() == 2, "the same upgrade does not fit twice");
+            helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.ADVANCED);
+            check(helper, helper.getBlockEntity(POS) == shredder && info(shredder).contains("Speed: 2x"), info(shredder));
+        }).thenIdle(130).thenExecute(() -> {
+            int made = count(helper, POS.east(), ModItems.SHREDDED_WASTE.get());
+            check(helper, made == 9, "advanced makes 6 more, got " + made);
+            upgrade(helper, player, elite);
+            check(helper, player.getMainHandItem().getCount() == 1, "a built in upgrade is used up");
+            helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.ELITE);
+        }).thenIdle(130).thenExecute(() -> {
+            int made = count(helper, POS.east(), ModItems.SHREDDED_WASTE.get());
+            check(helper, made == 19, "elite makes 10 more, got " + made);
+            // 130 + 2 * 130 + 3 * 130 steps for 500 FE each.
+            int used = 400_000 - shredder.energy().getEnergyStored();
+            check(helper, Math.abs(used - 390_000) <= 3_000, "speed must not change the energy for each waste, used " + used);
+            helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+        }).thenIdle(2).thenExecute(() -> {
+            helper.assertItemEntityCountIs(ModBlocks.SHREDDER.get().asItem(), POS, 3, 1);
+            helper.assertItemEntityCountIs(advanced, POS, 3, 1);
+            helper.assertItemEntityCountIs(elite, POS, 3, 1);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void shredderSurvivesSavingAndBreaking(GameTestHelper helper) {
+        ShredderBlockEntity shredder = shredder(helper, 400_000);
+        insert(helper, Items.HAY_BLOCK, 2);
+        helper.startSequence().thenIdle(25).thenExecute(() -> {
+            var registries = helper.getLevel().registryAccess();
+            var saved = shredder.saveWithoutMetadata(registries);
+            ShredderBlockEntity copy = new ShredderBlockEntity(BlockPos.ZERO, shredder.getBlockState());
+            copy.loadWithComponents(saved, registries);
+            check(helper, copy.saveWithoutMetadata(registries).equals(saved) && saved.getLong("Shredded") > 0
+                    && saved.getInt("Energy") > 0, "saved data changed: " + saved);
+            helper.setBlock(POS, Blocks.AIR);
+        }).thenIdle(2).thenExecute(() -> {
+            helper.assertItemEntityCountIs(Items.HAY_BLOCK, POS, 3, 1);
+            // One bale is worth 4.5 waste.
+            helper.assertItemEntityCountIs(ModItems.SHREDDED_WASTE.get(), POS, 3, 4);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void shredderKnowsItsLimits(GameTestHelper helper) {
+        ShredderBlockEntity shredder = shredder(helper, 0);
+        IItemHandler access = items(helper, POS, Direction.UP);
+        check(helper, insert(helper, ModItems.SHREDDED_WASTE.get(), 1) == 0, "shredding twice would create gas");
+        check(helper, insert(helper, Items.COBBLESTONE, 1) == 0, "stone is no trash");
+        check(helper, insert(helper, Items.ROTTEN_FLESH, 64) == 64, "flesh is trash");
+        helper.startSequence().thenIdle(3).thenExecute(() -> {
+            check(helper, shredder.status() == ShredderBlockEntity.Status.NO_ENERGY, "got " + shredder.status());
+            check(helper, info(shredder).contains("Needs energy") && info(shredder).contains("0 / 400,000 FE"), info(shredder));
+            check(helper, access.extractItem(0, 1, false).isEmpty(), "trash stays inside");
+            shredder.energy().receiveEnergy(400_000, false);
+            helper.setBlock(POS.above(), Blocks.REDSTONE_BLOCK);
+        }).thenIdle(15).thenExecute(() -> {
+            check(helper, shredder.status() == ShredderBlockEntity.Status.STOPPED, "redstone stops it");
+            check(helper, access.extractItem(ShredderBlockEntity.INPUTS, 1, true).isEmpty(), "nothing made while stopped");
+            helper.setBlock(POS.above(), Blocks.AIR);
+            for (int slot = ShredderBlockEntity.INPUTS; slot < ShredderBlockEntity.SLOTS; slot++) {
+                shredder.items().setStackInSlot(slot, new ItemStack(ModItems.SHREDDED_WASTE.get(), 64));
+            }
+        }).thenIdle(3).thenExecute(() -> {
+            check(helper, shredder.status() == ShredderBlockEntity.Status.OUTPUT_FULL, "got " + shredder.status());
+            check(helper, access.extractItem(ShredderBlockEntity.INPUTS, 9, false).getCount() == 9, "waste can be taken out");
+        }).thenIdle(3).thenExecute(() -> {
+            check(helper, shredder.status() == ShredderBlockEntity.Status.WORKING, "should go on");
+            helper.assertBlockProperty(POS, ShredderBlock.LIT, true);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void shredderMenuSorts(GameTestHelper helper) {
+        ShredderBlockEntity shredder = shredder(helper, 0);
+        shredder.items().setStackInSlot(ShredderBlockEntity.INPUTS, new ItemStack(ModItems.SHREDDED_WASTE.get(), 5));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(9, new ItemStack(Items.WHEAT, 64));
+        player.getInventory().setItem(10, new ItemStack(Items.COBBLESTONE, 64));
+        var menu = shredder.createMenu(1, player.getInventory(), player);
+        menu.quickMoveStack(player, ShredderBlockEntity.SLOTS);
+        menu.quickMoveStack(player, ShredderBlockEntity.SLOTS + 1);
+        menu.quickMoveStack(player, ShredderBlockEntity.INPUTS);
+        check(helper, shredder.items().getStackInSlot(0).getCount() == 64, "wheat should move in");
+        check(helper, player.getInventory().getItem(0).is(Items.COBBLESTONE), "cobblestone should move to the hotbar");
+        check(helper, player.getInventory().countItem(ModItems.SHREDDED_WASTE.get()) == 5
+                && shredder.items().getStackInSlot(ShredderBlockEntity.INPUTS).isEmpty(), "waste should move out exactly once");
+        check(helper, !menu.getSlot(ShredderBlockEntity.INPUTS).mayPlace(new ItemStack(Items.WHEAT)), "output takes nothing");
+        helper.succeed();
+    }
+
+    /** Rotten flesh is worth 200,000 FE, and 400,000 FE after paying for the shredder. */
+    @GameTest(template = ROOM)
+    public static void shreddingDoublesTheEnergy(GameTestHelper helper) {
+        ItemStack flesh = new ItemStack(Items.ROTTEN_FLESH);
+        long energyPerGas = biogenic.Config.ENERGY_PER_GAS.get();
+        long plain = biogenic.GasValue.of(flesh) * energyPerGas;
+        long shredded = ShredderBlockEntity.shreddedValue(flesh) * energyPerGas / 100
+                - ShredderBlockEntity.shreddedValue(flesh) * biogenic.Config.SHREDDER_ENERGY.get() / ShredderBlockEntity.wasteValue();
+        check(helper, plain == 200_000 && shredded == 400_000, "got " + plain + " and " + shredded);
+        helper.succeed();
+    }
+
+    /** Belt, shredder and digester without any help by hand. */
+    @GameTest(template = ROOM, timeoutTicks = 420)
+    public static void shredderFeedsTheDigester(GameTestHelper helper) {
+        shredder(helper, 400_000);
+        helper.setBlock(POS.west(), ModBlocks.CONVEYOR_BELT.get().defaultBlockState()
+                .setValue(biogenic.conveyor.BeltBlock.FACING, Direction.EAST));
+        BlockPos corner = POS.offset(1, -1, -1).above();
+        BlockPos controller = digester(helper, corner, 3, 3, 3);
+        helper.setBlock(corner.offset(0, 0, 1), ModBlocks.ITEM_PORT.get());
+        items(helper, POS.west(), Direction.UP).insertItem(0, new ItemStack(Items.ROTTEN_FLESH, 3), false);
+        helper.runAfterDelay(330, () -> {
+            DigesterBlockEntity digester = helper.getBlockEntity(controller);
+            check(helper, digester.isFormed(), "digester should be complete");
+            // 2 of the 3 waste make a batch.
+            check(helper, digester.gas().getFluidAmount() == 8400 && digester.trashCount() == 1, "got "
+                    + digester.gas().getFluidAmount() + " mB, " + digester.trashCount() + " left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 200)
+    public static void beltFeedsOnlyInputPorts(GameTestHelper helper) {
+        BlockPos corner = new BlockPos(4, 1, 4);
+        BlockPos controller = digester(helper, corner, 3, 3, 3);
+        BlockPos port = corner.offset(0, 0, 1);
+        helper.setBlock(port, ModBlocks.ITEM_PORTS.get(biogenic.Tier.ELITE).get().defaultBlockState().setValue(ItemPortBlock.OUTPUT, true));
+        helper.setBlock(port.west(), ModBlocks.CONVEYOR_BELT.get().defaultBlockState()
+                .setValue(biogenic.conveyor.BeltBlock.FACING, Direction.EAST));
+        items(helper, port.west(), Direction.UP).insertItem(0, new ItemStack(ModItems.SHREDDED_WASTE.get()), false);
+        helper.startSequence().thenIdle(40).thenExecute(() -> {
+            DigesterBlockEntity digester = helper.getBlockEntity(controller);
+            check(helper, digester.isFormed() && digester.trashCount() == 0, "outputs take nothing");
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            ItemStack wrench = new ItemStack(ModItems.WRENCH.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+            BlockPos target = helper.absolutePos(port);
+            wrench.getItem().onItemUseFirst(wrench, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(target), Direction.WEST, target, false)));
+        }).thenIdle(40).thenExecute(() ->
+                check(helper, helper.<DigesterBlockEntity>getBlockEntity(controller).trashCount() == 1, "inputs take the waste from the belt")
+        ).thenSucceed();
+    }
+
+    /** Closed box with input, gas port and a controller in the front (north). */
+    private static BlockPos digester(GameTestHelper helper, BlockPos corner, int width, int height, int depth) {
+        BlockPos top = corner.offset(width - 1, height - 1, depth - 1);
+        for (BlockPos pos : BlockPos.betweenClosed(corner, top)) {
+            boolean hollow = pos.getX() > corner.getX() && pos.getX() < top.getX() && pos.getY() > corner.getY()
+                    && pos.getY() < top.getY() && pos.getZ() > corner.getZ() && pos.getZ() < top.getZ();
+            helper.setBlock(pos, hollow ? Blocks.AIR : ModBlocks.PLANT_CASING.get());
+        }
+        helper.setBlock(corner.offset(0, 1, 1), ModBlocks.ITEM_PORT.get());
+        helper.setBlock(corner.offset(width - 1, 1, 1), ModBlocks.GAS_PORT.get());
+        BlockPos controller = corner.offset(1, 1, 0);
+        helper.setBlock(controller, ModBlocks.DIGESTER_CONTROLLER.get().defaultBlockState()
+                .setValue(ControllerBlock.FACING, Direction.NORTH));
+        return controller;
+    }
+
+    // --- Storage ---
+
+    private static void storage(GameTestHelper helper, BlockPos pos, StorageBlock block, Direction facing) {
+        helper.setBlock(pos, block.defaultBlockState().setValue(StorageBlock.FACING, facing));
+    }
+
+    @GameTest(template = ROOM)
+    public static void tankSitsInTheLine(GameTestHelper helper) {
+        storage(helper, POS, ModBlocks.GAS_TANK.get(), Direction.EAST);
+        GasTankBlockEntity tank = helper.getBlockEntity(POS);
+        helper.setBlock(POS.west(), ModBlocks.GAS_PIPE.get());
+        check(helper, gas(helper, POS.west(), Direction.WEST).fill(biogas(200), IFluidHandler.FluidAction.EXECUTE) == 200, "pipe should fill it");
+        check(helper, gas(helper, POS, Direction.EAST).fill(biogas(200), IFluidHandler.FluidAction.EXECUTE) == 0, "front takes nothing");
+        check(helper, gas(helper, POS, Direction.WEST).drain(200, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "sides give nothing");
+        check(helper, gas(helper, POS, Direction.WEST).fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10),
+                IFluidHandler.FluidAction.EXECUTE) == 0, "no water");
+        check(helper, gas(helper, POS, Direction.UP).fill(biogas(1_000_000), IFluidHandler.FluidAction.EXECUTE) == 639_800, "640,000 mB fit");
+        check(helper, info(tank).equals("Biogas: 640,000 / 640,000 mB"), info(tank));
+        // Second tank behind a pipe, so the first one has to push.
+        helper.setBlock(POS.east(), ModBlocks.GAS_PIPE.get());
+        storage(helper, POS.east(2), ModBlocks.GAS_TANK.get(), Direction.EAST);
+        helper.runAfterDelay(20, () -> {
+            GasTankBlockEntity second = helper.getBlockEntity(POS.east(2));
+            check(helper, second.amount() >= 4500 && second.amount() <= 5250, "250 mB per tick through the pipe, got " + second.amount());
+            check(helper, tank.amount() + second.amount() == 640_000, "no gas may appear or vanish");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ROOM)
+    public static void batterySitsInTheLine(GameTestHelper helper) {
+        storage(helper, POS, ModBlocks.BATTERY.get(), Direction.EAST);
+        BatteryBlockEntity battery = helper.getBlockEntity(POS);
+        helper.setBlock(POS.west(), ModBlocks.POWER_CABLE.get());
+        check(helper, energy(helper, POS.west(), Direction.WEST).receiveEnergy(6000, false) == 6000, "cable should fill it");
+        check(helper, energy(helper, POS, Direction.EAST).receiveEnergy(10, false) == 0, "front takes nothing");
+        check(helper, energy(helper, POS, Direction.WEST).extractEnergy(10, false) == 0, "sides give nothing");
+        check(helper, energy(helper, POS, Direction.EAST).extractEnergy(1000, false) == 1000, "front gives");
+        helper.setBlock(POS.east(), ModBlocks.POWER_CABLE.get());
+        helper.setBlock(POS.east(2), Blocks.TARGET);
+        helper.runAfterDelay(5, () -> {
+            int arrived = TestEnergySink.at(helper.absolutePos(POS.east(2))).getEnergyStored();
+            check(helper, arrived == 5000 && battery.amount() == 0, "5000 FE should arrive, got " + arrived);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ROOM)
+    public static void turningSwapsTheSides(GameTestHelper helper) {
+        storage(helper, POS, ModBlocks.GAS_TANK.get(), Direction.EAST);
+        helper.setBlock(POS.north(), ModBlocks.GAS_PIPE.get());
+        check(helper, gas(helper, POS.north(), Direction.UP).fill(biogas(100), IFluidHandler.FluidAction.EXECUTE) == 100, "side takes");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack wrench = new ItemStack(ModItems.WRENCH.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        BlockPos target = helper.absolutePos(POS);
+        for (int i = 0; i < 3; i++) {
+            wrench.getItem().onItemUseFirst(wrench, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false)));
+        }
+        helper.assertBlockProperty(POS, StorageBlock.FACING, Direction.NORTH);
+        check(helper, gas(helper, POS.north(), Direction.UP).fill(biogas(100), IFluidHandler.FluidAction.EXECUTE) == 0, "now it is the front");
+        check(helper, helper.<GasTankBlockEntity>getBlockEntity(POS).amount() == 100, "turning keeps the gas");
+        helper.succeed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void storagesKeepTheirContents(GameTestHelper helper) {
+        storage(helper, POS, ModBlocks.BATTERY.get(), Direction.EAST);
+        storage(helper, POS.south(3), ModBlocks.GAS_TANK.get(), Direction.EAST);
+        energy(helper, POS, Direction.UP).receiveEnergy(10_000_000, false);
+        BatteryBlockEntity battery = helper.getBlockEntity(POS);
+        helper.startSequence().thenIdle(12).thenExecute(() -> {
+            helper.assertBlockProperty(POS, StorageBlock.FILL, 4);
+            check(helper, helper.getBlockState(POS).getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(POS)) == 7, "half full for comparators");
+            var registries = helper.getLevel().registryAccess();
+            BatteryBlockEntity copy = new BatteryBlockEntity(BlockPos.ZERO, battery.getBlockState());
+            copy.loadWithComponents(battery.saveWithoutMetadata(registries), registries);
+            check(helper, copy.amount() == 10_000_000, "saving keeps the energy");
+            helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+            helper.getLevel().destroyBlock(helper.absolutePos(POS.south(3)), true);
+        }).thenIdle(2).thenExecute(() -> {
+            ItemStack full = dropped(helper, ModBlocks.BATTERY.get());
+            check(helper, full.getOrDefault(ModComponents.ENERGY.get(), 0) == 10_000_000, "the item should hold the energy: " + full.getComponentsPatch());
+            check(helper, full.isBarVisible() && full.getBarWidth() > 0, "the item should show it");
+            check(helper, ItemStack.isSameItemSameComponents(dropped(helper, ModBlocks.GAS_TANK.get()), ModBlocks.GAS_TANK.toStack()),
+                    "empty tanks should stack with new ones");
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, full);
+            BlockPos floor = helper.absolutePos(POS.below());
+            ((BlockItem) full.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, full,
+                    new BlockHitResult(Vec3.atCenterOf(floor.above()), Direction.UP, floor.above(), false)));
+            check(helper, helper.<BatteryBlockEntity>getBlockEntity(POS).amount() == 10_000_000, "placing brings it back");
+            check(helper, full.isEmpty(), "the item is used up");
+        }).thenSucceed();
+    }
+
+    private static ItemStack dropped(GameTestHelper helper, Block block) {
+        return helper.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.is(block.asItem())).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    // --- Advancements and texts ---
+
+    // Runs on its own, plants of other tests would count as well.
+    @GameTest(template = ROOM, batch = "advancements")
+    public static void advancementsWork(GameTestHelper helper) {
+        var advancements = helper.getLevel().getServer().getAdvancements();
+        List<String> names = List.of("root", "digester", "compost", "biggest_digester", "power_plant", "storage", "shredder",
+                "conveyor", "scanner", "collector");
+        for (String name : names) {
+            var advancement = advancements.get(Biogenic.id(name));
+            check(helper, advancement != null && advancement.value().display().isPresent(), name + " is missing");
+            String title = advancement.value().display().get().getTitle().getString();
+            check(helper, !title.contains("advancements."), "no text for " + name);
+        }
+        BlockPos corner = new BlockPos(1, 1, 5);
+        BlockPos controller = digester(helper, corner, 7, 10, 7);
+        BlockPos hole = corner.offset(6, 9, 6);
+        helper.setBlock(hole, Blocks.AIR);
+        ServerPlayer player = playerInLevel(helper);
+        player.moveTo(helper.absoluteVec(new Vec3(3, 1, 2)));
+        helper.startSequence().thenIdle(3).thenExecute(() -> {
+            check(helper, !done(player, "digester"), "not complete yet");
+            helper.setBlock(hole, ModBlocks.PLANT_CASING.get());
+        }).thenIdle(3).thenExecute(() -> {
+            check(helper, helper.<DigesterBlockEntity>getBlockEntity(controller).isFormed(), "should be complete");
+            check(helper, done(player, "digester") && done(player, "biggest_digester"), "advancements for the biggest digester");
+            check(helper, !done(player, "power_plant"), "wrong advancement");
+            player.getInventory().add(new ItemStack(ModItems.SHREDDED_WASTE.get()));
+            net.minecraft.advancements.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), new ItemStack(ModItems.SHREDDED_WASTE.get()));
+            check(helper, done(player, "shredder"), "shredded waste");
+            helper.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        }).thenSucceed();
+    }
+
+    /** Does not log in, because other mods would greet the player with packets that the fake connection does not know. */
+    private static ServerPlayer playerInLevel(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tester"), false);
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        new ServerGamePacketListenerImpl(server, connection, player, cookie);
+        player.moveTo(helper.absoluteVec(new Vec3(3, 1, 2)));
+        helper.getLevel().addNewPlayer(player);
+        return player;
+    }
+
+    private static boolean done(ServerPlayer player, String name) {
+        return player.getAdvancements().getOrStartProgress(player.getServer().getAdvancements().get(Biogenic.id(name))).isDone();
+    }
+
+    @GameTest(template = ROOM)
+    public static void oldTierNamesStillLoad(GameTestHelper helper) {
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        for (String name : List.of("item_port", "gas_port", "energy_port", "gas_pipe", "power_cable")) {
+            for (var tier : java.util.Map.of("large_", "advanced_", "huge_", "elite_").entrySet()) {
+                var renamed = Biogenic.id(tier.getValue() + name);
+                check(helper, blocks.containsKey(renamed) && blocks.get(Biogenic.id(tier.getKey() + name)) == blocks.get(renamed)
+                        && items.get(Biogenic.id(tier.getKey() + name)) == items.get(renamed), tier.getKey() + name + " is lost");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void everythingHasAName(GameTestHelper helper) {
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            String name = new ItemStack(entry.get()).getHoverName().getString();
+            check(helper, !name.contains("biogenic."), "no name for " + entry.getId());
+        }
+        helper.succeed();
+    }
+}

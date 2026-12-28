@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZSZ",
+    "IHI",
+    "ZMZ"
+  ],
+  "key": {
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    }
+  },
+  "result": {
+    "id": "biogenic:shredder",
+    "count": 1
+  }
+}

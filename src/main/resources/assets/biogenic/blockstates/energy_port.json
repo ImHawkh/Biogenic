@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "biogenic:block/energy_port"
+    }
+  }
+}

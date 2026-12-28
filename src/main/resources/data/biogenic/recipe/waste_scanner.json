@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ILI",
+    "SBS",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "B": {
+      "item": "biogenic:conveyor_belt"
+    }
+  },
+  "result": {
+    "id": "biogenic:waste_scanner",
+    "count": 1
+  }
+}

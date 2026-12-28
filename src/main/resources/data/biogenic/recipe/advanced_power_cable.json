@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GUG",
+    "USU",
+    "GUG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "U": {
+      "item": "biogenic:power_cable"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    }
+  },
+  "result": {
+    "id": "biogenic:advanced_power_cable",
+    "count": 4
+  }
+}

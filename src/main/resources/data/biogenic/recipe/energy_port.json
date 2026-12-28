@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "biogenic:plant_casing"
+    },
+    {
+      "item": "biogenic:power_cable"
+    },
+    {
+      "item": "biogenic:power_cable"
+    }
+  ],
+  "result": {
+    "id": "biogenic:energy_port",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EEE",
+    "ZRZ"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:dried_kelp"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "biogenic:conveyor_belt",
+    "count": 8
+  }
+}

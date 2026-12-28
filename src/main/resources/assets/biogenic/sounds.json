@@ -1,0 +1,55 @@
+{
+  "block.digester.rot": {
+    "subtitle": "subtitles.biogenic.digester",
+    "sounds": [
+      {
+        "name": "minecraft:block.composter.fill",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.power_plant.burn": {
+    "subtitle": "subtitles.biogenic.power_plant",
+    "sounds": [
+      {
+        "name": "minecraft:block/blastfurnace/blastfurnace1",
+        "volume": 1,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "block.plant.complete": {
+    "subtitle": "subtitles.biogenic.plant_complete",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "block.shredder.shred": {
+    "subtitle": "subtitles.biogenic.shredder",
+    "sounds": [
+      {
+        "name": "minecraft:minecart/base",
+        "volume": 0.12,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "block.waste_collector.collect": {
+    "subtitle": "subtitles.biogenic.waste_collector",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.pickup",
+        "type": "event",
+        "volume": 0.15,
+        "pitch": 0.7
+      }
+    ]
+  }
+}

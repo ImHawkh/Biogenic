@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "biogenic:block/flywheel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "biogenic:block/flywheel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "biogenic:block/flywheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "biogenic:block/flywheel",
+      "y": 270
+    }
+  }
+}

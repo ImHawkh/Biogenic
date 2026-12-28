@@ -1,0 +1,20 @@
+{
+  "parent": "biogenic:root",
+  "display": {
+    "icon": {
+      "id": "biogenic:digester_controller"
+    },
+    "title": {
+      "translate": "advancements.biogenic.digester.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.digester.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "biogenic:digester_complete"
+    }
+  }
+}

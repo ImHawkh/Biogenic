@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "ZHZ",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "O": {
+      "item": "minecraft:furnace"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "biogenic:power_plant_controller",
+    "count": 1
+  }
+}

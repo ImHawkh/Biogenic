@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " Z ",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    }
+  },
+  "result": {
+    "id": "biogenic:wrench",
+    "count": 1
+  }
+}

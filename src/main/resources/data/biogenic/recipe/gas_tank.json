@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HLH",
+    "L L",
+    "HLH"
+  ],
+  "key": {
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "biogenic:gas_tank",
+    "count": 1
+  }
+}

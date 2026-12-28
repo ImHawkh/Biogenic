@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,fill=0": {
+      "model": "biogenic:block/battery_0"
+    },
+    "facing=north,fill=1": {
+      "model": "biogenic:block/battery_1"
+    },
+    "facing=north,fill=2": {
+      "model": "biogenic:block/battery_2"
+    },
+    "facing=north,fill=3": {
+      "model": "biogenic:block/battery_3"
+    },
+    "facing=north,fill=4": {
+      "model": "biogenic:block/battery_4"
+    },
+    "facing=north,fill=5": {
+      "model": "biogenic:block/battery_5"
+    },
+    "facing=north,fill=6": {
+      "model": "biogenic:block/battery_6"
+    },
+    "facing=north,fill=7": {
+      "model": "biogenic:block/battery_7"
+    },
+    "facing=north,fill=8": {
+      "model": "biogenic:block/battery_8"
+    },
+    "facing=east,fill=0": {
+      "model": "biogenic:block/battery_0",
+      "y": 90
+    },
+    "facing=east,fill=1": {
+      "model": "biogenic:block/battery_1",
+      "y": 90
+    },
+    "facing=east,fill=2": {
+      "model": "biogenic:block/battery_2",
+      "y": 90
+    },
+    "facing=east,fill=3": {
+      "model": "biogenic:block/battery_3",
+      "y": 90
+    },
+    "facing=east,fill=4": {
+      "model": "biogenic:block/battery_4",
+      "y": 90
+    },
+    "facing=east,fill=5": {
+      "model": "biogenic:block/battery_5",
+      "y": 90
+    },
+    "facing=east,fill=6": {
+      "model": "biogenic:block/battery_6",
+      "y": 90
+    },
+    "facing=east,fill=7": {
+      "model": "biogenic:block/battery_7",
+      "y": 90
+    },
+    "facing=east,fill=8": {
+      "model": "biogenic:block/battery_8",
+      "y": 90
+    },
+    "facing=south,fill=0": {
+      "model": "biogenic:block/battery_0",
+      "y": 180
+    },
+    "facing=south,fill=1": {
+      "model": "biogenic:block/battery_1",
+      "y": 180
+    },
+    "facing=south,fill=2": {
+      "model": "biogenic:block/battery_2",
+      "y": 180
+    },
+    "facing=south,fill=3": {
+      "model": "biogenic:block/battery_3",
+      "y": 180
+    },
+    "facing=south,fill=4": {
+      "model": "biogenic:block/battery_4",
+      "y": 180
+    },
+    "facing=south,fill=5": {
+      "model": "biogenic:block/battery_5",
+      "y": 180
+    },
+    "facing=south,fill=6": {
+      "model": "biogenic:block/battery_6",
+      "y": 180
+    },
+    "facing=south,fill=7": {
+      "model": "biogenic:block/battery_7",
+      "y": 180
+    },
+    "facing=south,fill=8": {
+      "model": "biogenic:block/battery_8",
+      "y": 180
+    },
+    "facing=west,fill=0": {
+      "model": "biogenic:block/battery_0",
+      "y": 270
+    },
+    "facing=west,fill=1": {
+      "model": "biogenic:block/battery_1",
+      "y": 270
+    },
+    "facing=west,fill=2": {
+      "model": "biogenic:block/battery_2",
+      "y": 270
+    },
+    "facing=west,fill=3": {
+      "model": "biogenic:block/battery_3",
+      "y": 270
+    },
+    "facing=west,fill=4": {
+      "model": "biogenic:block/battery_4",
+      "y": 270
+    },
+    "facing=west,fill=5": {
+      "model": "biogenic:block/battery_5",
+      "y": 270
+    },
+    "facing=west,fill=6": {
+      "model": "biogenic:block/battery_6",
+      "y": 270
+    },
+    "facing=west,fill=7": {
+      "model": "biogenic:block/battery_7",
+      "y": 270
+    },
+    "facing=west,fill=8": {
+      "model": "biogenic:block/battery_8",
+      "y": 270
+    }
+  }
+}

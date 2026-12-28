@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DSD",
+    " U ",
+    "DSD"
+  ],
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "U": {
+      "item": "biogenic:advanced_gas_port"
+    }
+  },
+  "result": {
+    "id": "biogenic:elite_gas_port",
+    "count": 1
+  }
+}

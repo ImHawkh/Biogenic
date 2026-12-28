@@ -1,0 +1,30 @@
+{
+  "parent": "biogenic:power_plant",
+  "display": {
+    "icon": {
+      "id": "biogenic:battery"
+    },
+    "title": {
+      "translate": "advancements.biogenic.storage.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.storage.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:gas_tank",
+              "biogenic:battery"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

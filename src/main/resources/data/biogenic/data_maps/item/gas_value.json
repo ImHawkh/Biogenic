@@ -1,0 +1,61 @@
+{
+  "values": {
+    "minecraft:cookie": {
+      "biogas": 300
+    },
+    "#minecraft:leaves": {
+      "biogas": 500
+    },
+    "#minecraft:saplings": {
+      "biogas": 500
+    },
+    "#c:seeds": {
+      "biogas": 500
+    },
+    "minecraft:melon_slice": {
+      "biogas": 500
+    },
+    "minecraft:poisonous_potato": {
+      "biogas": 1000
+    },
+    "minecraft:rotten_flesh": {
+      "biogas": 2000
+    },
+    "minecraft:spider_eye": {
+      "biogas": 2000
+    },
+    "#c:foods/raw_meat": {
+      "biogas": 2000
+    },
+    "#c:foods/cooked_meat": {
+      "biogas": 2000
+    },
+    "#c:foods/raw_fish": {
+      "biogas": 2000
+    },
+    "#c:foods/cooked_fish": {
+      "biogas": 2000
+    },
+    "minecraft:pumpkin": {
+      "biogas": 2000
+    },
+    "minecraft:carved_pumpkin": {
+      "biogas": 2000
+    },
+    "minecraft:melon": {
+      "biogas": 2000
+    },
+    "minecraft:bread": {
+      "biogas": 3000
+    },
+    "biogenic:shredded_waste": {
+      "biogas": 4200
+    },
+    "minecraft:dried_kelp_block": {
+      "biogas": 4500
+    },
+    "minecraft:hay_block": {
+      "biogas": 9000
+    }
+  }
+}

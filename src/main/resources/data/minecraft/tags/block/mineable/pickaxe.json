@@ -1,0 +1,30 @@
+{
+  "values": [
+    "biogenic:plant_casing",
+    "biogenic:plant_glass",
+    "biogenic:digester_controller",
+    "biogenic:power_plant_controller",
+    "biogenic:flywheel",
+    "biogenic:conveyor_belt",
+    "biogenic:waste_scanner",
+    "biogenic:waste_collector",
+    "biogenic:shredder",
+    "biogenic:gas_tank",
+    "biogenic:battery",
+    "biogenic:item_port",
+    "biogenic:gas_port",
+    "biogenic:energy_port",
+    "biogenic:gas_pipe",
+    "biogenic:power_cable",
+    "biogenic:advanced_item_port",
+    "biogenic:advanced_gas_port",
+    "biogenic:advanced_energy_port",
+    "biogenic:advanced_gas_pipe",
+    "biogenic:advanced_power_cable",
+    "biogenic:elite_item_port",
+    "biogenic:elite_gas_port",
+    "biogenic:elite_energy_port",
+    "biogenic:elite_gas_pipe",
+    "biogenic:elite_power_cable"
+  ]
+}

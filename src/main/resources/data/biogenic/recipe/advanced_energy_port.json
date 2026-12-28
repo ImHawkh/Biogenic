@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    " U ",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "U": {
+      "item": "biogenic:energy_port"
+    }
+  },
+  "result": {
+    "id": "biogenic:advanced_energy_port",
+    "count": 1
+  }
+}
