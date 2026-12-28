@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:diamond_press",
+  "display": {
+    "icon": {
+      "id": "biogenic:growth_chamber"
+    },
+    "title": {
+      "translate": "advancements.biogenic.growth_chamber.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.growth_chamber.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:growth_chamber"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,19 +1,22 @@
 {
   "values": {
     "#c:rods/wooden": {
-      "energy": 2500
+      "carbon_dioxide": 250
     },
     "#minecraft:planks": {
-      "energy": 5000
+      "carbon_dioxide": 500
     },
     "#minecraft:wool": {
-      "energy": 10000
+      "carbon_dioxide": 1000
     },
     "#minecraft:logs": {
-      "energy": 20000
+      "carbon_dioxide": 2000
     },
     "#c:leathers": {
-      "energy": 20000
+      "carbon_dioxide": 2000
+    },
+    "#minecraft:coals": {
+      "carbon_dioxide": 2000
     }
   }
 }

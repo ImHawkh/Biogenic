@@ -3,13 +3,15 @@ package biogenic.multiblock;
 import java.util.function.IntSupplier;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-/** Energy made by a plant. The outside can only take it. */
+/** Energy of a plant. The outside can only take what the plant makes, or only give what it needs. */
 final class EnergyBuffer implements IEnergyStorage {
+    private final boolean input;
     private final IntSupplier capacity;
     private final Runnable changed;
     private int amount;
 
-    EnergyBuffer(IntSupplier capacity, Runnable changed) {
+    EnergyBuffer(boolean input, IntSupplier capacity, Runnable changed) {
+        this.input = input;
         this.capacity = capacity;
         this.changed = changed;
     }
@@ -24,21 +26,29 @@ final class EnergyBuffer implements IEnergyStorage {
         changed.run();
     }
 
+    void use(int used) {
+        amount -= used;
+        changed.run();
+    }
+
     void load(int saved) {
         amount = Math.max(saved, 0);
     }
 
     @Override
     public int receiveEnergy(int toReceive, boolean simulate) {
-        return 0;
+        int received = input ? Math.clamp(toReceive, 0, space()) : 0;
+        if (!simulate && received > 0) {
+            add(received);
+        }
+        return received;
     }
 
     @Override
     public int extractEnergy(int toExtract, boolean simulate) {
-        int extracted = Math.clamp(toExtract, 0, amount);
+        int extracted = input ? 0 : Math.clamp(toExtract, 0, amount);
         if (!simulate && extracted > 0) {
-            amount -= extracted;
-            changed.run();
+            use(extracted);
         }
         return extracted;
     }
@@ -55,11 +65,11 @@ final class EnergyBuffer implements IEnergyStorage {
 
     @Override
     public boolean canExtract() {
-        return true;
+        return !input;
     }
 
     @Override
     public boolean canReceive() {
-        return false;
+        return input;
     }
 }

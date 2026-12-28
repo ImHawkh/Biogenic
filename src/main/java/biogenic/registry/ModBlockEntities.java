@@ -12,6 +12,7 @@ import biogenic.multiblock.PortBlockEntity;
 import biogenic.multiblock.PowerPlantBlockEntity;
 import biogenic.network.PipeBlockEntity;
 import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.GrowthChamberBlockEntity;
 import biogenic.machine.MachineBlockEntity;
 import biogenic.machine.MetalBlockEntity;
 import biogenic.machine.ShredderBlockEntity;
@@ -71,6 +72,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DiamondPressBlockEntity>> DIAMOND_PRESS =
             BLOCK_ENTITIES.register("diamond_press", () -> BlockEntityType.Builder
                     .of(DiamondPressBlockEntity::new, ModBlocks.DIAMOND_PRESS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrowthChamberBlockEntity>> GROWTH_CHAMBER =
+            BLOCK_ENTITIES.register("growth_chamber", () -> BlockEntityType.Builder
+                    .of(GrowthChamberBlockEntity::new, ModBlocks.GROWTH_CHAMBER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasTankBlockEntity>> GAS_TANK =
             BLOCK_ENTITIES.register("gas_tank", () -> BlockEntityType.Builder
                     .of(GasTankBlockEntity::new, ModBlocks.GAS_TANK.get()).build(null));
@@ -79,11 +83,12 @@ public final class ModBlockEntities {
                     .of(BatteryBlockEntity::new, ModBlocks.BATTERY.get()).build(null));
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        for (var machine : List.of(SHREDDER, DISMANTLER, METAL_RECYCLER, DIAMOND_PRESS)) {
+        for (var machine : List.of(SHREDDER, DISMANTLER, METAL_RECYCLER, DIAMOND_PRESS, GROWTH_CHAMBER)) {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, machine.get(), (blockEntity, side) -> ((MachineBlockEntity) blockEntity).access());
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, machine.get(), (blockEntity, side) -> ((MachineBlockEntity) blockEntity).energy());
         }
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, DIAMOND_PRESS.get(), (press, side) -> press.gasInput());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GROWTH_CHAMBER.get(), (chamber, side) -> chamber.gasInput());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GAS_TANK.get(), GasTankBlockEntity::handler);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BATTERY.get(), BatteryBlockEntity::handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CONVEYOR.get(), ConveyorBlockEntity::input);

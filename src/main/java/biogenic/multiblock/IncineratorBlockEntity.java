@@ -29,13 +29,13 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 /** Hollow box, 3x3x3 to 7x7x10 blocks. Burns wood, wool and leather for energy and carbon dioxide. */
 public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     private static final BoxFinder FINDER = finder(Transport.ITEMS, Transport.ENERGY, Transport.GAS);
-    /** One fire for each group of this many hollow blocks. */
-    private static final int BLOCKS_PER_FIRE = 20;
-    private static final int ENERGY_PER_FIRE = 500_000;
 
     public enum Status {
-        NO_FUEL, WORKING, ENERGY_FULL
+        NO_FUEL, WORKING, NO_ENERGY, GAS_FULL
     }
+
+    /** Hollow blocks of a 5x5x5 incinerator, more do not improve the bonus. */
+    private static final int BONUS_VOLUME = 27;
 
     private final FluidTank carbonDioxide = new FluidTank(gasCapacity(1), stack -> stack.is(ModFluids.CARBON_DIOXIDE.get())) {
         @Override
@@ -44,12 +44,10 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
         }
     };
     private final IFluidHandler gasOutput = new OutputOnly(carbonDioxide);
-    private final EnergyBuffer energy = new EnergyBuffer(() -> energyCapacity(volume), this::setChanged);
-    /** Energy that is still in the fuel burning right now. */
+    private final EnergyBuffer energy = new EnergyBuffer(true, () -> energyCapacity(volume), this::setChanged);
+    /** Carbon dioxide in mB that is still in the fuel burning right now. */
     private int fuel;
-    /** Burned energy that was not enough for a whole mB of carbon dioxide yet. */
-    private int smoke;
-    private int energyPerTick;
+    private int gasPerTick;
     private Status status = Status.NO_FUEL;
 
     private final ContainerData data = new ContainerData() {
@@ -60,8 +58,8 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
                 case 0 -> carbonDioxide.getFluidAmount() & 0xFFFF;
                 case 1 -> volume;
                 case 2 -> status.ordinal();
-                case 3 -> energyPerTick & 0xFFFF;
-                case 4 -> energyPerTick >>> 16;
+                case 3 -> gasPerTick & 0xFFFF;
+                case 4 -> gasPerTick >>> 16;
                 case 5 -> carbonDioxide.getFluidAmount() >>> 16;
                 case 6 -> energy.getEnergyStored() & 0xFFFF;
                 case 7 -> energy.getEnergyStored() >>> 16;
@@ -80,7 +78,7 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     };
 
     public IncineratorBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.INCINERATOR.get(), pos, state, FINDER, Transport.ENERGY);
+        super(ModBlockEntities.INCINERATOR.get(), pos, state, FINDER, Transport.GAS, Transport.ENERGY);
     }
 
     @Override
@@ -93,16 +91,12 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     }
 
     public static int energyCapacity(int volume) {
-        return ENERGY_PER_FIRE * fires(volume);
+        return 475_000 + 25_000 * Math.max(volume, 1);
     }
 
-    private static int fires(int volume) {
-        return Math.max(1, Math.ceilDiv(volume, BLOCKS_PER_FIRE));
-    }
-
-    /** Energy in FE per tick at full speed. */
-    public static int maxEnergyPerTick(int volume) {
-        return fires(volume) * Config.INCINERATOR_ENERGY.get();
+    /** Carbon dioxide in mB per tick at full speed. */
+    public static int maxGasPerTick(int volume) {
+        return Config.INCINERATOR_GAS.get() + Math.max(volume - 1, 0) * Config.INCINERATOR_EXTRA_GAS.get();
     }
 
     public FluidTank carbonDioxide() {
@@ -113,8 +107,8 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
         return energy.getEnergyStored();
     }
 
-    public int energyPerTick() {
-        return energyPerTick;
+    public int gasPerTick() {
+        return gasPerTick;
     }
 
     public Status status() {
@@ -124,21 +118,38 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     @Override
     protected boolean run() {
         carbonDioxide.setCapacity(gasCapacity(volume));
-        energyPerTick = burn();
-        pushEnergy(energy);
+        gasPerTick = burn();
         pushGas(carbonDioxide);
-        return energyPerTick > 0;
+        return gasPerTick > 0;
     }
 
-    /** Returns the produced energy. */
+    /** Carbon dioxide in mB out of fuel with the given value. A bigger incinerator wastes less. */
+    public static int gasOf(int value, int volume) {
+        long bonus = (long) value * Config.INCINERATOR_BONUS.get() * Math.clamp(volume - 1, 0, BONUS_VOLUME - 1) / (100L * (BONUS_VOLUME - 1));
+        return (int) Math.min(value + bonus, 1_000_000_000);
+    }
+
+    /** Returns the produced carbon dioxide. Without room or energy the fuel is kept. */
     private int burn() {
-        int limit = Math.min(maxEnergyPerTick(volume), energy.space());
+        if (fuel == 0 && trashCount() == 0) {
+            status = Status.NO_FUEL;
+            return 0;
+        }
+        int cost = Config.INCINERATOR_ENERGY.get();
+        int limit = Math.min(maxGasPerTick(volume), carbonDioxide.getSpace());
+        if (limit <= 0) {
+            status = Status.GAS_FULL;
+            return 0;
+        }
+        if (cost > 0) {
+            limit = Math.min(limit, energy.getEnergyStored() / cost);
+        }
         if (limit == 0) {
-            status = Status.ENERGY_FULL;
+            status = Status.NO_ENERGY;
             return 0;
         }
         for (int slot = 0; slot < trash.getSlots() && fuel < limit; slot++) {
-            int value = value(trash.getStackInSlot(slot));
+            int value = gasOf(value(trash.getStackInSlot(slot)), volume);
             if (value > 0) {
                 fuel += value * consume(slot, Math.ceilDiv(limit - fuel, value)).getCount();
             }
@@ -150,12 +161,8 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
         }
         status = Status.WORKING;
         fuel -= burned;
-        energy.add(burned);
-        int perGas = Config.ENERGY_PER_CARBON_DIOXIDE.get();
-        smoke += burned;
-        // Whatever does not fit escapes into the air.
-        carbonDioxide.fill(new FluidStack(ModFluids.CARBON_DIOXIDE.get(), smoke / perGas), IFluidHandler.FluidAction.EXECUTE);
-        smoke %= perGas;
+        energy.use(burned * cost);
+        carbonDioxide.fill(new FluidStack(ModFluids.CARBON_DIOXIDE.get(), burned), IFluidHandler.FluidAction.EXECUTE);
         return burned;
     }
 
@@ -163,7 +170,7 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     protected void onFormedChanged() {
         super.onFormedChanged();
         if (!isFormed()) {
-            energyPerTick = 0;
+            gasPerTick = 0;
             status = Status.NO_FUEL;
         }
     }
@@ -176,8 +183,9 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
     @Override
     protected void addPlantInfo(Consumer<Component> lines) {
         if (status == Status.WORKING) {
-            lines.accept(InfoSource.info("producing_max", Transport.ENERGY.perSecond(energyPerTick * 20L),
-                    Transport.ENERGY.perSecond(maxEnergyPerTick(volume) * 20L)));
+            lines.accept(InfoSource.info("producing_max", Transport.GAS.perSecond(gasPerTick * 20L),
+                    Transport.GAS.perSecond(maxGasPerTick(volume) * 20L)));
+            lines.accept(InfoSource.info("using", Transport.ENERGY.perSecond(gasPerTick * 20L * Config.INCINERATOR_ENERGY.get())));
         } else {
             lines.accept(Component.translatable("gui.biogenic.status." + status.name().toLowerCase(Locale.ROOT)));
         }
@@ -224,8 +232,7 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("CarbonDioxide", carbonDioxide.writeToNBT(registries, new CompoundTag()));
         tag.putInt("Energy", energy());
-        tag.putInt("Fuel", fuel);
-        tag.putInt("Smoke", smoke);
+        tag.putInt("Burning", fuel);
     }
 
     @Override
@@ -233,7 +240,6 @@ public class IncineratorBlockEntity extends HollowPlantBlockEntity {
         super.loadAdditional(tag, registries);
         carbonDioxide.readFromNBT(registries, tag.getCompound("CarbonDioxide"));
         energy.load(tag.getInt("Energy"));
-        fuel = Math.max(tag.getInt("Fuel"), 0);
-        smoke = Math.max(tag.getInt("Smoke"), 0);
+        fuel = Math.max(tag.getInt("Burning"), 0);
     }
 }

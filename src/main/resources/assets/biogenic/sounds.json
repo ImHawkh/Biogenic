@@ -81,6 +81,16 @@
       }
     ]
   },
+  "block.growth_chamber.grow": {
+    "subtitle": "subtitles.biogenic.growth_chamber",
+    "sounds": [
+      {
+        "name": "minecraft:block/beacon/ambient",
+        "volume": 0.25,
+        "attenuation_distance": 8
+      }
+    ]
+  },
   "block.waste_collector.collect": {
     "subtitle": "subtitles.biogenic.waste_collector",
     "sounds": [

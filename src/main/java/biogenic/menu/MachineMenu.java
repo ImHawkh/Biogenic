@@ -40,7 +40,8 @@ public class MachineMenu extends PlantMenu {
     public static MenuType<?> typeOf(BlockEntityType<?> machine) {
         return machine == ModBlockEntities.SHREDDER.get() ? ModMenus.SHREDDER.get()
                 : machine == ModBlockEntities.DISMANTLER.get() ? ModMenus.DISMANTLER.get()
-                : machine == ModBlockEntities.DIAMOND_PRESS.get() ? ModMenus.DIAMOND_PRESS.get() : ModMenus.METAL_RECYCLER.get();
+                : machine == ModBlockEntities.DIAMOND_PRESS.get() ? ModMenus.DIAMOND_PRESS.get()
+                : machine == ModBlockEntities.GROWTH_CHAMBER.get() ? ModMenus.GROWTH_CHAMBER.get() : ModMenus.METAL_RECYCLER.get();
     }
 
     @Override

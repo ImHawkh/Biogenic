@@ -26,7 +26,7 @@ public class TestJeiPlugin implements IModPlugin {
 
     static void show(int page) {
         List<RecipeType<?>> types = List.of(BiogenicJeiPlugin.DIGESTING, BiogenicJeiPlugin.SHREDDING, BiogenicJeiPlugin.BURNING,
-                BiogenicJeiPlugin.DISMANTLING, BiogenicJeiPlugin.RECYCLING, BiogenicJeiPlugin.INCINERATING, BiogenicJeiPlugin.PRESSING);
+                BiogenicJeiPlugin.DISMANTLING, BiogenicJeiPlugin.RECYCLING, BiogenicJeiPlugin.INCINERATING, BiogenicJeiPlugin.PRESSING, BiogenicJeiPlugin.GROWING);
         runtime.getRecipesGui().showTypes(List.of(types.get(page)));
     }
 }

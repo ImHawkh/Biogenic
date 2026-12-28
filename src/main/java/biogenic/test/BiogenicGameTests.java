@@ -200,11 +200,12 @@ public final class BiogenicGameTests {
         helper.startSequence().thenIdle(3).thenExecute(() -> {
             DigesterBlockEntity digester = helper.getBlockEntity(corner.offset(3, 1, 0));
             ItemHandlerHelper.insertItemStacked(digester.trash(), new ItemStack(Items.ROTTEN_FLESH, 64), false);
+            ItemHandlerHelper.insertItemStacked(digester.trash(), new ItemStack(Items.ROTTEN_FLESH, 64), false);
         }).thenIdle(162).thenExecute(() -> {
             DigesterBlockEntity digester = helper.getBlockEntity(corner.offset(3, 1, 0));
-            check(helper, digester.compostCount() == 10, "10 batches at once, got " + digester.compostCount());
+            check(helper, digester.compostCount() == 26, "26 batches at once, got " + digester.compostCount());
             int gas = digester.gas().getFluidAmount();
-            check(helper, gas >= 80_000 && gas < 82_000, "80,000 mB in 8 seconds, got " + gas);
+            check(helper, gas >= 208_000 && gas < 212_000, "208,000 mB in 8 seconds, got " + gas);
         }).thenSucceed();
     }
 
@@ -215,14 +216,14 @@ public final class BiogenicGameTests {
         buildDigester(helper, corner, 5, 5, 5, new BlockPos(2, 1, 0));
         helper.startSequence().thenIdle(3).thenExecute(() -> {
             DigesterBlockEntity digester = helper.getBlockEntity(controller);
-            // 27 hollow blocks make 2 batches at once, so 28 of 36 flesh stay behind.
+            // 27 hollow blocks make 4 batches at once, so 20 of 36 flesh stay behind.
             ItemHandlerHelper.insertItemStacked(digester.trash(), new ItemStack(Items.ROTTEN_FLESH, 36), false);
         }).thenIdle(30).thenExecute(() -> {
             DigesterBlockEntity digester = helper.getBlockEntity(controller);
-            check(helper, digester.batches() == 2 && digester.trashCount() == 28, "batches " + digester.batches());
+            check(helper, digester.batches() == 4 && digester.trashCount() == 20, "batches " + digester.batches());
         }).thenIdle(133).thenExecute(() -> {
             DigesterBlockEntity digester = helper.getBlockEntity(controller);
-            check(helper, digester.compostCount() == 2, "expected 2 compost, got " + digester.compostCount());
+            check(helper, digester.compostCount() == 4, "expected 4 compost, got " + digester.compostCount());
         }).thenSucceed();
     }
 
@@ -562,7 +563,8 @@ public final class BiogenicGameTests {
     public static void everyBlockHasDropRecipeAndName(GameTestHelper helper) {
         var level = helper.getLevel();
         for (var entry : ModItems.ITEMS.getEntries()) {
-            boolean craftable = entry == ModItems.COMPOST || entry == ModItems.SHREDDED_WASTE || ModItems.SCRAPS.containsValue(entry) || level.getRecipeManager().byKey(entry.getId()).isPresent();
+            boolean craftable = entry == ModItems.COMPOST || entry == ModItems.SHREDDED_WASTE || entry == ModItems.ROUGH_DIAMOND
+                    || ModItems.SCRAPS.containsValue(entry) || level.getRecipeManager().byKey(entry.getId()).isPresent();
             check(helper, craftable, "no recipe for " + entry.getId());
         }
         for (var entry : ModBlocks.BLOCKS.getEntries()) {

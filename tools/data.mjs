@@ -101,7 +101,7 @@ blockItem("waste_collector");
 const facingStates = (name, extra) => asset("blockstates/" + name, { variants: Object.fromEntries(Object.entries(FACINGS).flatMap(([facing, y]) =>
   Object.entries(extra).map(([state, model]) => ["facing=" + facing + "," + state, { model: id("block/" + model), ...(y && { y }) }]))) });
 const TIERS = { basic: "", advanced: "advanced_", elite: "elite_" };
-const MACHINES = ["shredder", "dismantler", "metal_recycler", "diamond_press"];
+const MACHINES = ["shredder", "dismantler", "metal_recycler", "diamond_press", "growth_chamber"];
 for (const name of MACHINES) {
   const states = {};
   for (const [tier, size] of Object.entries(TIERS)) for (const on of ["", "_on"]) {
@@ -135,11 +135,12 @@ for (const [tier, size] of SIZES.entries()) for (const name of [size + "gas_pipe
   const turns = { north: {}, east: { y: 90 }, south: { y: 180 }, west: { y: 270 }, up: { x: 270 }, down: { x: 90 } };
   asset("blockstates/" + name, { multipart: [{ apply: { model: id(`block/${name}_core`) } }, ...Object.entries(turns).map(([side, turn]) => ({ when: { [side]: "true" }, apply: { model: id(`block/${name}_arm`), ...turn } }))] });
 }
-for (const name of ["gear", "circuit", "motor", "compost", "shredded_waste", "advanced_upgrade", "elite_upgrade", "iron_scrap", "gold_scrap", "copper_scrap"]) asset("models/item/" + name, { parent: "minecraft:item/generated", textures: { layer0: id("item/" + name) } });
+for (const name of ["gear", "circuit", "motor", "compost", "shredded_waste", "rough_diamond", "advanced_upgrade", "elite_upgrade", "iron_scrap", "gold_scrap", "copper_scrap"]) asset("models/item/" + name, { parent: "minecraft:item/generated", textures: { layer0: id("item/" + name) } });
 asset("models/item/wrench", { parent: "minecraft:item/handheld", textures: { layer0: id("item/wrench") } });
 
 // --- Recipes ---
 const KEYS = {
+  Q: { item: id("rough_diamond") },
   I: { tag: "c:ingots/iron" }, C: { tag: "c:ingots/copper" }, G: { tag: "c:ingots/gold" }, D: { tag: "c:gems/diamond" }, R: { tag: "c:dusts/redstone" },
   L: { item: "minecraft:glass" }, Z: { item: id("gear") }, S: { item: id("circuit") }, M: { item: id("motor") },
   H: { item: id("plant_casing") }, K: { item: "minecraft:composter" }, O: { item: "minecraft:furnace" },
@@ -189,6 +190,10 @@ shaped("shredder", 1, ["ZSZ", "IHI", "ZMZ"], "M");
 shaped("dismantler", 1, ["ISI", "MHM", "ZIZ"], "M");
 shaped("metal_recycler", 1, ["SOS", "IHI", "ZMZ"], "M");
 shaped("diamond_press", 1, ["SMS", "VHV", "ZIZ"], "M");
+shaped("growth_chamber", 1, ["SLS", "PHP", "ZQZ"], "Q");
+// Not in the stonecutter, only the crafter can work on its own.
+data("recipe/diamond", { type: "minecraft:crafting_shapeless", category: "misc", ingredients: [KEYS.Q], result: { id: "minecraft:diamond", count: 1 } });
+unlock("diamond", KEYS.Q);
 shaped("advanced_upgrade", 1, ["GSG", " M ", "GSG"], "M");
 shaped("elite_upgrade", 1, ["DSD", " M ", "DSD"], "M");
 shaped("gas_tank", 1, ["HLH", "L L", "HLH"], "H");
@@ -211,13 +216,13 @@ write("data/c/tags/item/gears.json", { values: [id("gear")] });
 const values = {
   500: ["#minecraft:leaves", "#minecraft:saplings", "#c:seeds", "minecraft:melon_slice"],
   1000: ["minecraft:poisonous_potato"],
-  2000: ["minecraft:rotten_flesh", "minecraft:spider_eye", "#c:foods/raw_meat", "#c:foods/cooked_meat", "#c:foods/raw_fish", "#c:foods/cooked_fish", "minecraft:pumpkin", "minecraft:carved_pumpkin", "minecraft:melon"],
-  3000: ["minecraft:bread"], 4200: [id("shredded_waste")], 4500: ["minecraft:dried_kelp_block"], 9000: ["minecraft:hay_block"], 300: ["minecraft:cookie"] };
+  2000: ["minecraft:rotten_flesh", "minecraft:spider_eye", "#c:foods/raw_meat", "#c:foods/cooked_meat", "#c:foods/raw_fish", "#c:foods/cooked_fish"],
+  3000: ["minecraft:bread"], 4000: ["minecraft:pumpkin", "minecraft:carved_pumpkin"], 4200: [id("shredded_waste")], 4500: ["minecraft:dried_kelp_block", "minecraft:melon"], 9000: ["minecraft:hay_block"], 300: ["minecraft:cookie"] };
 data("data_maps/item/gas_value", { values: Object.fromEntries(Object.entries(values).flatMap(([biogas, items]) => items.map(item => [item, { biogas: Number(biogas) }]))) });
 
-// --- Energy per item in the incinerator in FE. Coal is left out on purpose. ---
-const fuels = { 20000: ["#minecraft:logs", "#c:leathers"], 10000: ["#minecraft:wool"], 5000: ["#minecraft:planks"], 2500: ["#c:rods/wooden"] };
-data("data_maps/item/fuel_value", { values: Object.fromEntries(Object.entries(fuels).flatMap(([energy, items]) => items.map(item => [item, { energy: Number(energy) }]))) });
+// --- Carbon dioxide per item in the incinerator in mB. ---
+const fuels = { 2000: ["#minecraft:logs", "#c:leathers", "#minecraft:coals"], 1000: ["#minecraft:wool"], 500: ["#minecraft:planks"], 250: ["#c:rods/wooden"] };
+data("data_maps/item/fuel_value", { values: Object.fromEntries(Object.entries(fuels).flatMap(([gas, items]) => items.map(item => [item, { carbon_dioxide: Number(gas) }]))) });
 
 // --- Metal per item in nuggets, never more than the recipe needs. Chainmail and horse armor have no recipe. ---
 const GEAR = { helmet: [45], chestplate: [72], leggings: [63], boots: [36], sword: [18, "stick"], pickaxe: [27, "2 stick"], axe: [27, "2 stick"], shovel: [9, "2 stick"], hoe: [18, "2 stick"], horse_armor: [36] };
@@ -247,6 +252,7 @@ asset("sounds", {
   "block.dismantler.dismantle": soundFiles(["minecart/base"], 0.1, "dismantler", 8),
   "block.metal_recycler.melt": soundFiles(["block/blastfurnace/blastfurnace2"], 0.5, "metal_recycler", 8),
   "block.diamond_press.press": soundFiles(["minecart/base"], 0.1, "diamond_press", 8),
+  "block.growth_chamber.grow": soundFiles(["block/beacon/ambient"], 0.25, "growth_chamber", 8),
   "block.waste_collector.collect": sound("entity.item.pickup", 0.15, 0.7, "waste_collector") });
 
 // --- Advancements ---
@@ -266,6 +272,7 @@ advancement("biggest_digester", "digester", "plant_glass", "Think Big", "Complet
 advancement("power_plant", "digester", "power_plant_controller", "Powered by Leftovers", "Complete a Gas Power Plant", did("power_plant_complete"));
 advancement("incinerator", "power_plant", "incinerator_controller", "Up in Smoke", "Complete an Incinerator", did("incinerator_complete"));
 advancement("diamond_press", "incinerator", "diamond_press", "Under Pressure", "Craft a Diamond Press", has("diamond_press"));
+advancement("growth_chamber", "diamond_press", "growth_chamber", "Grow Your Own", "Craft a Growth Chamber", has("growth_chamber"));
 advancement("storage", "power_plant", "battery", "For a Rainy Day", "Craft a Gas Tank or a Battery", has("gas_tank", "battery"));
 advancement("shredder", "power_plant", "shredder", "Into Small Pieces", "Get Shredded Waste", has("shredded_waste"));
 advancement("dismantler", "power_plant", "dismantler", "Some Disassembly Required", "Get Scrap out of a Dismantler", has("iron_scrap", "gold_scrap", "copper_scrap"));
@@ -276,22 +283,22 @@ advancement("collector", "conveyor", "waste_collector", "Clean Sweep", "Craft a 
 asset("lang/en_us", {
   ...TEXTS,
   "subtitles.biogenic.digester": "Digester rots", "subtitles.biogenic.power_plant": "Power plant burns", "subtitles.biogenic.incinerator": "Incinerator crackles", "subtitles.biogenic.plant_complete": "Plant completes",
-  "subtitles.biogenic.shredder": "Shredder grinds", "subtitles.biogenic.dismantler": "Dismantler rattles", "subtitles.biogenic.metal_recycler": "Metal Recycler melts", "subtitles.biogenic.diamond_press": "Diamond Press hums", "subtitles.biogenic.waste_collector": "Collector picks up items",
+  "subtitles.biogenic.shredder": "Shredder grinds", "subtitles.biogenic.dismantler": "Dismantler rattles", "subtitles.biogenic.metal_recycler": "Metal Recycler melts", "subtitles.biogenic.diamond_press": "Diamond Press hums", "subtitles.biogenic.growth_chamber": "Growth Chamber hums", "subtitles.biogenic.waste_collector": "Collector picks up items",
   "block.biogenic.shredder": "Shredder", "block.biogenic.gas_tank": "Gas Tank", "block.biogenic.battery": "Battery", "item.biogenic.shredded_waste": "Shredded Waste",
   "item.biogenic.advanced_upgrade": "Advanced Machine Upgrade", "item.biogenic.elite_upgrade": "Elite Machine Upgrade",
-  "block.biogenic.dismantler": "Dismantler", "block.biogenic.metal_recycler": "Metal Recycler", "block.biogenic.diamond_press": "Diamond Press", "tag.item.biogenic.scrap_metal": "Scrap Metal",
+  "block.biogenic.dismantler": "Dismantler", "block.biogenic.metal_recycler": "Metal Recycler", "block.biogenic.diamond_press": "Diamond Press", "block.biogenic.growth_chamber": "Growth Chamber", "item.biogenic.rough_diamond": "Rough Diamond", "tag.item.biogenic.scrap_metal": "Scrap Metal",
   "item.biogenic.iron_scrap": "Iron Scrap", "item.biogenic.gold_scrap": "Gold Scrap", "item.biogenic.copper_scrap": "Copper Scrap",
   "message.biogenic.advanced_first": "Needs the Advanced Machine Upgrade first", "info.biogenic.speed": "Speed: %sx",
   "gui.biogenic.machine.idle": "Empty", "gui.biogenic.machine.working": "Working", "gui.biogenic.machine.no_energy": "Needs energy",
   "gui.biogenic.machine.output_full": "Output full", "gui.biogenic.machine.stopped": "Stopped by redstone",
   "gui.biogenic.machine.no_gas": "Needs gas", "gui.biogenic.machine.needs_coal": "Needs more coal",
-  "jei.biogenic.digesting": "Digesting", "jei.biogenic.shredding": "Shredding", "jei.biogenic.dismantling": "Dismantling", "jei.biogenic.recycling": "Metal Recycling", "jei.biogenic.burning": "Burning Biogas", "jei.biogenic.incinerating": "Incinerating", "jei.biogenic.pressing": "Pressing Diamonds", "jei.biogenic.energy": "%s FE",
+  "jei.biogenic.digesting": "Digesting", "jei.biogenic.shredding": "Shredding", "jei.biogenic.dismantling": "Dismantling", "jei.biogenic.recycling": "Metal Recycling", "jei.biogenic.burning": "Burning Biogas", "jei.biogenic.incinerating": "Incinerating", "jei.biogenic.pressing": "Pressing Diamonds", "jei.biogenic.growing": "Growing Diamonds", "jei.biogenic.energy": "%s FE",
   "itemGroup.biogenic": "Biogenic",
   "block.biogenic.plant_casing": "Plant Casing", "block.biogenic.plant_glass": "Plant Glass",
   "block.biogenic.digester_controller": "Digester Controller", "block.biogenic.power_plant_controller": "Power Plant Controller", "block.biogenic.incinerator_controller": "Incinerator Controller",
   ...Object.fromEntries(["Advanced", "Elite"].flatMap(size => ["Item Port", "Gas Port", "Energy Port", "Gas Pipe", "Power Cable"].map(name =>
     [`block.biogenic.${size} ${name}`.toLowerCase().replaceAll(" ", "_"), `${size} ${name}`]))),
-  "info.biogenic.flow": "Flow: %s / %s", "info.biogenic.producing": "Producing %s (%s)", "info.biogenic.producing_max": "Producing %s of %s", "info.biogenic.batches": "Batches: %s / %s",
+  "info.biogenic.flow": "Flow: %s / %s", "info.biogenic.producing": "Producing %s (%s)", "info.biogenic.producing_max": "Producing %s of %s", "info.biogenic.using": "Using %s", "info.biogenic.rough_diamonds": "Rough Diamonds: %s / %s", "info.biogenic.batches": "Batches: %s / %s",
   "info.biogenic.trash": "Trash: %s / %s", "info.biogenic.fuel": "Fuel: %s / %s", "info.biogenic.coal": "Coal: %s / %s", "info.biogenic.compost": "Compost: %s / %s", "info.biogenic.item": "  %s x %s",
   "info.biogenic.input": "Input", "info.biogenic.output": "Output", "info.biogenic.no_plant": "Not part of a complete plant",
   "info.biogenic.empty": "Empty", "info.biogenic.contains_gas": "Contains Biogas", "info.biogenic.contains_carbon_dioxide": "Contains Carbon Dioxide", "info.biogenic.contains_energy": "Contains Energy",
@@ -304,7 +311,7 @@ asset("lang/en_us", {
   "container.biogenic.digester": "Biogas Digester", "container.biogenic.incinerator": "Incinerator", "container.biogenic.power_plant": "Gas Power Plant",
   "gui.biogenic.gas": "Biogas: %s / %s mB", "gui.biogenic.carbon_dioxide": "Carbon Dioxide: %s / %s mB", "gui.biogenic.energy": "Energy: %s / %s FE",
   "gui.biogenic.gas_per_second": "%s mB/s", "gui.biogenic.energy_per_tick": "%s FE/t",
-  "gui.biogenic.status.idle": "No trash", "gui.biogenic.status.no_fuel": "No fuel", "gui.biogenic.status.energy_full": "Energy full", "gui.biogenic.status.needs_more": "Needs more trash",
+  "gui.biogenic.status.idle": "No trash", "gui.biogenic.status.no_fuel": "No fuel", "gui.biogenic.status.no_energy": "Needs energy", "gui.biogenic.status.energy_full": "Energy full", "gui.biogenic.status.needs_more": "Needs more trash",
   "gui.biogenic.destroy_gas": "Destroy excess gas: %s", "gui.biogenic.destroy_compost": "Destroy excess compost: %s",
   "block.biogenic.digester_controller.size": "3x3x3 to 7x7x10", "block.biogenic.incinerator_controller.size": "3x3x3 to 7x7x10", "block.biogenic.power_plant_controller.size": "3x2x2 to 7x7x5", "gui.biogenic.status.gas_full": "Gas tank full", "gui.biogenic.status.compost_full": "Compost full",
   "block.biogenic.conveyor_belt": "Conveyor Belt", "block.biogenic.waste_scanner": "Waste Scanner", "block.biogenic.waste_collector": "Waste Collector",

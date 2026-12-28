@@ -31,6 +31,7 @@ public final class BiogenicClient {
         event.register(ModMenus.DISMANTLER.get(), MachineScreen.Dismantler::new);
         event.register(ModMenus.METAL_RECYCLER.get(), MachineScreen.MetalRecycler::new);
         event.register(ModMenus.DIAMOND_PRESS.get(), MachineScreen.DiamondPress::new);
+        event.register(ModMenus.GROWTH_CHAMBER.get(), MachineScreen.GrowthChamber::new);
     }
 
     @SubscribeEvent

@@ -35,7 +35,7 @@ public class IncineratorScreen extends HollowPlantScreen<IncineratorMenu> {
         super.renderLabels(graphics, mouseX, mouseY);
         IncineratorBlockEntity.Status status = menu.status();
         Component text = status == IncineratorBlockEntity.Status.WORKING
-                ? Transport.ENERGY.perSecond(menu.energyPerTick() * 20L)
+                ? Transport.GAS.perSecond(menu.gasPerTick() * 20L)
                 : Component.translatable("gui.biogenic.status." + status.name().toLowerCase(Locale.ROOT));
         graphics.drawString(font, text, 8, 76, TEXT_COLOR, false);
     }

@@ -36,22 +36,22 @@
     "#c:foods/cooked_fish": {
       "biogas": 2000
     },
-    "minecraft:pumpkin": {
-      "biogas": 2000
-    },
-    "minecraft:carved_pumpkin": {
-      "biogas": 2000
-    },
-    "minecraft:melon": {
-      "biogas": 2000
-    },
     "minecraft:bread": {
       "biogas": 3000
+    },
+    "minecraft:pumpkin": {
+      "biogas": 4000
+    },
+    "minecraft:carved_pumpkin": {
+      "biogas": 4000
     },
     "biogenic:shredded_waste": {
       "biogas": 4200
     },
     "minecraft:dried_kelp_block": {
+      "biogas": 4500
+    },
+    "minecraft:melon": {
       "biogas": 4500
     },
     "minecraft:hay_block": {

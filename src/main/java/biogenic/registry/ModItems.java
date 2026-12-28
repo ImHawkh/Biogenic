@@ -37,7 +37,8 @@ public final class ModItems {
             family.values().forEach(ITEMS::registerSimpleBlockItem);
         }
         for (DeferredBlock<?> block : List.of(ModBlocks.CONVEYOR_BELT, ModBlocks.WASTE_SCANNER,
-                ModBlocks.WASTE_COLLECTOR, ModBlocks.SHREDDER, ModBlocks.DISMANTLER, ModBlocks.METAL_RECYCLER, ModBlocks.DIAMOND_PRESS)) {
+                ModBlocks.WASTE_COLLECTOR, ModBlocks.SHREDDER, ModBlocks.DISMANTLER, ModBlocks.METAL_RECYCLER, ModBlocks.DIAMOND_PRESS,
+                ModBlocks.GROWTH_CHAMBER)) {
             ITEMS.registerSimpleBlockItem(block);
         }
         ITEMS.registerItem("gas_tank", properties -> new StorageItem(ModBlocks.GAS_TANK.get(), Config.TANK_CAPACITY::get,
@@ -59,6 +60,7 @@ public final class ModItems {
     public static final DeferredItem<UpgradeItem> ELITE_UPGRADE =
             ITEMS.registerItem("elite_upgrade", properties -> new UpgradeItem(Tier.ELITE, properties));
 
+    public static final DeferredItem<Item> ROUGH_DIAMOND = ITEMS.registerSimpleItem("rough_diamond");
     public static final DeferredItem<Item> SHREDDED_WASTE = ITEMS.registerSimpleItem("shredded_waste");
     public static final Map<Metal, DeferredItem<Item>> SCRAPS = new EnumMap<>(Metal.class);
 

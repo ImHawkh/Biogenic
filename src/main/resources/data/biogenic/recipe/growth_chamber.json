@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SLS",
+    "PHP",
+    "ZQZ"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "biogenic:gas_pipe"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "Q": {
+      "item": "biogenic:rough_diamond"
+    }
+  },
+  "result": {
+    "id": "biogenic:growth_chamber",
+    "count": 1
+  }
+}

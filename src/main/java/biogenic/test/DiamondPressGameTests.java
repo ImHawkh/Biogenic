@@ -11,6 +11,7 @@ import static biogenic.test.MachineGameTests.upgrade;
 import biogenic.Biogenic;
 import biogenic.conveyor.BeltBlock;
 import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.GrowthChamberBlockEntity;
 import biogenic.machine.MachineBlock;
 import biogenic.machine.MachineBlockEntity;
 import biogenic.machine.MachineBlockEntity.Status;
@@ -42,7 +43,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-/** How machines find their output, and the diamond press. */
+/** How machines find their output, the diamond press and the growth chamber. */
 @GameTestHolder(Biogenic.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class DiamondPressGameTests {
@@ -163,16 +164,16 @@ public final class DiamondPressGameTests {
         helper.setBlock(POS.west(), ModBlocks.GAS_PIPES.get(biogenic.Tier.ELITE).get());
         helper.setBlock(POS.west(2), ModBlocks.GAS_TANK.get().defaultBlockState().setValue(StorageBlock.FACING, Direction.EAST));
         GasTankBlockEntity tank = helper.getBlockEntity(POS.west(2));
-        tank.handler(Direction.WEST).fill(new FluidStack(ModFluids.CARBON_DIOXIDE.get(), 100_000), IFluidHandler.FluidAction.EXECUTE);
+        tank.handler(Direction.WEST).fill(new FluidStack(ModFluids.CARBON_DIOXIDE.get(), 50_000), IFluidHandler.FluidAction.EXECUTE);
         check(helper, insert(helper, new ItemStack(Items.COAL, 6)) == 6, "takes coal");
         int[] used = new int[1];
         helper.onEachTick(() -> used[0] += press.energy().receiveEnergy(100_000, false));
         helper.startSequence().thenIdle(380).thenExecute(() -> {
-            check(helper, count(helper, POS.east(), Items.DIAMOND) == 0 && press.status() == Status.WORKING, "too fast, " + press.status());
+            check(helper, count(helper, POS.east(), ModItems.ROUGH_DIAMOND.get()) == 0 && press.status() == Status.WORKING, "too fast, " + press.status());
         }).thenIdle(65).thenExecute(() -> {
-            check(helper, count(helper, POS.east(), Items.DIAMOND) == 1, "expected a diamond, " + info(press));
+            check(helper, count(helper, POS.east(), ModItems.ROUGH_DIAMOND.get()) == 1, "expected a diamond, " + info(press));
             check(helper, press.status() == Status.NEEDS_COAL && info(press).contains("Coal: 2 / 576"), info(press));
-            check(helper, info(press).contains("Carbon Dioxide: 36,000 / 128,000 mB") && tank.amount() == 0, info(press));
+            check(helper, info(press).contains("Carbon Dioxide: 26,000 / 64,000 mB") && tank.amount() == 0, info(press));
             int energy = used[0] - press.energy().getEnergyStored();
             check(helper, energy >= 2_000_000 && energy < 2_010_000, "used " + energy);
         }).thenSucceed();
@@ -184,7 +185,7 @@ public final class DiamondPressGameTests {
         check(helper, insert(helper, new ItemStack(Items.CHARCOAL)) == 0 && insert(helper, new ItemStack(Items.COAL_BLOCK)) == 0
                 && insert(helper, new ItemStack(Items.DIAMOND)) == 0, "only coal");
         check(helper, fill(helper, ModFluids.BIOGAS.get(), 100) == 0, "no biogas");
-        check(helper, fill(helper, ModFluids.CARBON_DIOXIDE.get(), 63_999) == 63_999, "takes carbon dioxide");
+        check(helper, fill(helper, ModFluids.CARBON_DIOXIDE.get(), 31_999) == 31_999, "takes carbon dioxide");
         check(helper, gas(helper, POS, Direction.DOWN).drain(100, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "gives none back");
         insert(helper, new ItemStack(Items.COAL, 3));
         helper.startSequence().thenIdle(3).thenExecute(() -> {
@@ -192,26 +193,47 @@ public final class DiamondPressGameTests {
             insert(helper, new ItemStack(Items.COAL, 1));
         }).thenIdle(3).thenExecute(() -> {
             check(helper, press.status() == Status.NO_GAS && press.energy().getEnergyStored() == 400_000, "1 mB is missing, " + press.status());
-            check(helper, fill(helper, ModFluids.CARBON_DIOXIDE.get(), 1_000_000) == 64_001, "holds 128,000 mB");
+            check(helper, fill(helper, ModFluids.CARBON_DIOXIDE.get(), 1_000_000) == 32_001, "holds 64,000 mB");
         }).thenIdle(3).thenExecute(() -> {
             check(helper, press.status() == Status.WORKING, "should work, " + press.status());
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             MachineMenu menu = (MachineMenu) press.createMenu(1, player.getInventory(), player);
-            check(helper, menu.gas() == 128_000 && menu.status() == Status.WORKING, "menu shows " + menu.gas());
+            check(helper, menu.gas() == 64_000 && menu.status() == Status.WORKING, "menu shows " + menu.gas());
         }).thenSucceed();
+    }
+
+    /** 32,000 mB without upgrades, then 28,000 and 24,000. */
+    @GameTest(template = ROOM)
+    public static void pressUpgradesSaveCarbonDioxide(GameTestHelper helper) {
+        DiamondPressBlockEntity press = press(helper, 400_000);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        insert(helper, new ItemStack(Items.COAL, 4));
+        fill(helper, ModFluids.CARBON_DIOXIDE.get(), 19_999);
+        helper.startSequence().thenIdle(3).thenExecute(() -> {
+            check(helper, press.status() == Status.NO_GAS, "basic, " + press.status());
+            upgrade(helper, player, ModItems.ADVANCED_UPGRADE.get());
+            fill(helper, ModFluids.CARBON_DIOXIDE.get(), 8_000);
+        }).thenIdle(3).thenExecute(() -> {
+            check(helper, press.status() == Status.NO_GAS, "27,999 are not enough, " + press.status());
+            fill(helper, ModFluids.CARBON_DIOXIDE.get(), 1);
+        }).thenIdle(3).thenExecute(() -> {
+            check(helper, press.status() == Status.WORKING, "28,000 are enough, " + press.status());
+            helper.setBlock(POS, helper.getBlockState(POS).setValue(MachineBlock.TIER, biogenic.Tier.BASIC));
+        }).thenIdle(3).thenExecute(() -> check(helper, press.status() == Status.NO_GAS, "too little without the upgrade, " + press.status()))
+                .thenSucceed();
     }
 
     @GameTest(template = ROOM)
     public static void pressSurvivesSavingAndBreaking(GameTestHelper helper) {
         DiamondPressBlockEntity press = press(helper, 400_000);
-        fill(helper, ModFluids.CARBON_DIOXIDE.get(), 90_000);
+        fill(helper, ModFluids.CARBON_DIOXIDE.get(), 50_000);
         insert(helper, new ItemStack(Items.COAL, 5));
         helper.startSequence().thenIdle(10).thenExecute(() -> {
             var registries = helper.getLevel().registryAccess();
             var saved = press.saveWithoutMetadata(registries);
             DiamondPressBlockEntity copy = new DiamondPressBlockEntity(BlockPos.ZERO, press.getBlockState());
             copy.loadWithComponents(saved, registries);
-            check(helper, copy.saveWithoutMetadata(registries).equals(saved) && saved.getInt("CarbonDioxide") == 90_000
+            check(helper, copy.saveWithoutMetadata(registries).equals(saved) && saved.getInt("CarbonDioxide") == 50_000
                     && saved.getInt("Progress") > 0, "saved data changed: " + saved);
             helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
         }).thenIdle(2).thenExecute(() -> {
@@ -225,7 +247,7 @@ public final class DiamondPressGameTests {
     public static void pressWaitsWhenFull(GameTestHelper helper) {
         DiamondPressBlockEntity press = press(helper, 400_000);
         for (int slot = MachineBlockEntity.INPUTS; slot < MachineBlockEntity.SLOTS; slot++) {
-            press.items().setStackInSlot(slot, new ItemStack(Items.DIAMOND, 64));
+            press.items().setStackInSlot(slot, new ItemStack(ModItems.ROUGH_DIAMOND.get(), 64));
         }
         fill(helper, ModFluids.CARBON_DIOXIDE.get(), 64_000);
         insert(helper, new ItemStack(Items.COAL, 4));
@@ -233,5 +255,70 @@ public final class DiamondPressGameTests {
             check(helper, press.status() == Status.OUTPUT_FULL && press.energy().getEnergyStored() == 400_000, "got " + press.status());
             helper.succeed();
         });
+    }
+
+    // --- Growth chamber ---
+
+    private static GrowthChamberBlockEntity chamber(GameTestHelper helper, int energy) {
+        return (GrowthChamberBlockEntity) machine(helper, POS, ModBlocks.GROWTH_CHAMBER.get(), energy);
+    }
+
+    /** Three times the speed, 400 ticks. */
+    @GameTest(template = ROOM, timeoutTicks = 500)
+    public static void chamberDoublesARoughDiamond(GameTestHelper helper) {
+        GrowthChamberBlockEntity chamber = chamber(helper, 0);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        upgrade(helper, player, ModItems.ADVANCED_UPGRADE.get());
+        upgrade(helper, player, ModItems.ELITE_UPGRADE.get());
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        check(helper, fill(helper, ModFluids.BIOGAS.get(), 15_000) == 15_000, "takes biogas");
+        check(helper, insert(helper, new ItemStack(ModItems.ROUGH_DIAMOND.get(), 2)) == 2, "takes rough diamonds");
+        int[] used = new int[1];
+        helper.onEachTick(() -> used[0] += chamber.energy().receiveEnergy(100_000, false));
+        helper.startSequence().thenIdle(380).thenExecute(() ->
+                check(helper, count(helper, POS.east(), Items.DIAMOND) == 0 && chamber.status() == Status.WORKING, "too fast, " + chamber.status()))
+                .thenIdle(40).thenExecute(() -> {
+                    check(helper, count(helper, POS.east(), Items.DIAMOND) == 2, "expected 2 diamonds, " + info(chamber));
+                    check(helper, chamber.status() == Status.NO_GAS && info(chamber).contains("Rough Diamonds: 1 / 576"), info(chamber));
+                    check(helper, info(chamber).contains("Biogas: 5,000 / 20,000 mB"), info(chamber));
+                    int energy = used[0] - chamber.energy().getEnergyStored();
+                    check(helper, energy >= 500_000 && energy < 505_000, "used " + energy);
+                }).thenSucceed();
+    }
+
+    /** A finished diamond must never get in, it would double forever. */
+    @GameTest(template = ROOM)
+    public static void chamberTakesOnlyRoughDiamondsAndBiogas(GameTestHelper helper) {
+        GrowthChamberBlockEntity chamber = chamber(helper, 400_000);
+        check(helper, insert(helper, new ItemStack(Items.DIAMOND)) == 0 && insert(helper, new ItemStack(Items.COAL)) == 0, "only rough diamonds");
+        check(helper, fill(helper, ModFluids.CARBON_DIOXIDE.get(), 100) == 0, "no carbon dioxide");
+        check(helper, fill(helper, ModFluids.BIOGAS.get(), 50_000) == 20_000, "holds 20,000 mB");
+        check(helper, gas(helper, POS, Direction.DOWN).drain(100, IFluidHandler.FluidAction.EXECUTE).isEmpty(), "gives none back");
+        insert(helper, new ItemStack(ModItems.ROUGH_DIAMOND.get(), 3));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.startSequence().thenIdle(5).thenExecute(() -> {
+            MachineMenu menu = (MachineMenu) chamber.createMenu(1, player.getInventory(), player);
+            check(helper, menu.getType() == biogenic.registry.ModMenus.GROWTH_CHAMBER.get() && menu.gas() == 20_000 && menu.status() == Status.WORKING, "menu is wrong");
+            var registries = helper.getLevel().registryAccess();
+            var saved = chamber.saveWithoutMetadata(registries);
+            GrowthChamberBlockEntity copy = new GrowthChamberBlockEntity(BlockPos.ZERO, chamber.getBlockState());
+            copy.loadWithComponents(saved, registries);
+            check(helper, copy.saveWithoutMetadata(registries).equals(saved) && saved.getInt("Biogas") == 20_000, "saved data changed: " + saved);
+            helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+        }).thenIdle(2).thenExecute(() -> {
+            helper.assertItemEntityCountIs(ModItems.ROUGH_DIAMOND.get(), POS, 3, 3);
+            helper.assertItemEntityCountIs(ModBlocks.GROWTH_CHAMBER.get().asItem(), POS, 3, 1);
+        }).thenSucceed();
+    }
+
+    /** The way without a chamber also works without a player. */
+    @GameTest(template = ROOM)
+    public static void crafterTurnsRoughDiamondsIntoDiamonds(GameTestHelper helper) {
+        helper.setBlock(POS, Blocks.CRAFTER.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ORIENTATION,
+                net.minecraft.core.FrontAndTop.EAST_UP));
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        check(helper, insert(helper, new ItemStack(ModItems.ROUGH_DIAMOND.get())) == 1, "goes into the crafter");
+        helper.startSequence().thenIdle(2).thenExecute(() -> helper.setBlock(POS.west(), Blocks.REDSTONE_BLOCK)).thenIdle(12)
+                .thenExecute(() -> check(helper, count(helper, POS.east(), Items.DIAMOND) == 1, "expected a diamond")).thenSucceed();
     }
 }

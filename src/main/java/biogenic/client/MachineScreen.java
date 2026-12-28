@@ -2,6 +2,7 @@ package biogenic.client;
 
 import biogenic.InfoSource;
 import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.GrowthChamberBlockEntity;
 import biogenic.machine.MachineBlockEntity;
 import biogenic.menu.MachineMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -60,24 +61,60 @@ public abstract class MachineScreen extends PlantScreen<MachineMenu> {
         }
     }
 
-    public static class DiamondPress extends MachineScreen {
+    /** Has a gauge for gas on the left. */
+    private abstract static class GasMachine extends MachineScreen {
         private static final int GAS_X = 8;
 
-        public DiamondPress(MachineMenu menu, Inventory inventory, Component title) {
-            super(menu, inventory, title, "diamond_press");
+        GasMachine(MachineMenu menu, Inventory inventory, Component title, String texture) {
+            super(menu, inventory, title, texture);
         }
+
+        abstract int capacity();
+
+        abstract Component gasText(long amount, long capacity);
 
         @Override
         protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
             super.renderBg(graphics, partialTick, mouseX, mouseY);
-            gauge(graphics, GAS_X, GAUGE_Y, GAS_U, menu.gas(), DiamondPressBlockEntity.gasCapacity());
+            gauge(graphics, GAS_X, GAUGE_Y, GAS_U, menu.gas(), capacity());
         }
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             super.render(graphics, mouseX, mouseY, partialTick);
-            gaugeTooltip(graphics, GAS_X, GAUGE_Y, mouseX, mouseY,
-                    InfoSource.carbonDioxide(menu.gas(), DiamondPressBlockEntity.gasCapacity()));
+            gaugeTooltip(graphics, GAS_X, GAUGE_Y, mouseX, mouseY, gasText(menu.gas(), capacity()));
+        }
+    }
+
+    public static class DiamondPress extends GasMachine {
+        public DiamondPress(MachineMenu menu, Inventory inventory, Component title) {
+            super(menu, inventory, title, "diamond_press");
+        }
+
+        @Override
+        int capacity() {
+            return DiamondPressBlockEntity.gasCapacity();
+        }
+
+        @Override
+        Component gasText(long amount, long capacity) {
+            return InfoSource.carbonDioxide(amount, capacity);
+        }
+    }
+
+    public static class GrowthChamber extends GasMachine {
+        public GrowthChamber(MachineMenu menu, Inventory inventory, Component title) {
+            super(menu, inventory, title, "growth_chamber");
+        }
+
+        @Override
+        int capacity() {
+            return GrowthChamberBlockEntity.gasCapacity();
+        }
+
+        @Override
+        Component gasText(long amount, long capacity) {
+            return InfoSource.gas(amount, capacity);
         }
     }
 

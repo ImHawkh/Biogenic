@@ -16,6 +16,7 @@ import biogenic.multiblock.PortBlock;
 import biogenic.multiblock.PowerPlantControllerBlock;
 import biogenic.network.PipeBlock;
 import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.GrowthChamberBlockEntity;
 import biogenic.machine.MachineBlock;
 import biogenic.machine.MetalBlockEntity;
 import biogenic.machine.ShredderBlockEntity;
@@ -81,6 +82,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("metal_recycler", properties -> new MachineBlock(MetalBlockEntity::recycler, properties), machine());
     public static final DeferredBlock<MachineBlock> DIAMOND_PRESS =
             BLOCKS.registerBlock("diamond_press", properties -> new MachineBlock(DiamondPressBlockEntity::new, properties), machine());
+    public static final DeferredBlock<MachineBlock> GROWTH_CHAMBER =
+            BLOCKS.registerBlock("growth_chamber", properties -> new MachineBlock(GrowthChamberBlockEntity::new, properties), machine());
     public static final DeferredBlock<GasTankBlock> GAS_TANK =
             BLOCKS.registerBlock("gas_tank", GasTankBlock::new, machine());
     public static final DeferredBlock<StorageBlock> BATTERY =

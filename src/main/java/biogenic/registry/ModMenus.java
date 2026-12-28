@@ -2,6 +2,7 @@ package biogenic.registry;
 
 import biogenic.Biogenic;
 import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.GrowthChamberBlockEntity;
 import biogenic.machine.MetalBlockEntity;
 import biogenic.machine.ShredderBlockEntity;
 import biogenic.menu.CollectorMenu;
@@ -37,6 +38,7 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> DISMANTLER = machine("dismantler", MetalBlockEntity::isDismantled);
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> METAL_RECYCLER = machine("metal_recycler", MetalBlockEntity::isRecycled);
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> DIAMOND_PRESS = machine("diamond_press", DiamondPressBlockEntity::isPressed);
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> GROWTH_CHAMBER = machine("growth_chamber", GrowthChamberBlockEntity::isGrown);
 
     private static DeferredHolder<MenuType<?>, MenuType<MachineMenu>> machine(String name, Predicate<ItemStack> accepted) {
         // The type is only known after it was registered.

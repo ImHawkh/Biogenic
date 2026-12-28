@@ -40,6 +40,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
 
 /** Only loaded when JEI is installed. */
 @SuppressWarnings("removal") // The newer arrow methods do not exist in older versions of JEI 19.
@@ -60,10 +61,11 @@ public class BiogenicJeiPlugin implements IModPlugin {
     }
 
     /** All items that burn equally well. */
-    public record Incinerating(List<ItemStack> fuel, int energy) {
+    public record Incinerating(List<ItemStack> fuel, int gas) {
     }
 
-    public record Pressing(int coal, int gas, int ticks, long energy) {
+    /** Used by diamond press and growth chamber. */
+    public record GasWork(ItemStack input, Fluid fluid, int gas, int ticks, long energy, ItemStack output) {
     }
 
     public static final RecipeType<Digesting> DIGESTING = RecipeType.create(Biogenic.MOD_ID, "digesting", Digesting.class);
@@ -72,7 +74,8 @@ public class BiogenicJeiPlugin implements IModPlugin {
     public static final RecipeType<MetalWork> RECYCLING = RecipeType.create(Biogenic.MOD_ID, "recycling", MetalWork.class);
     public static final RecipeType<Burning> BURNING = RecipeType.create(Biogenic.MOD_ID, "burning", Burning.class);
     public static final RecipeType<Incinerating> INCINERATING = RecipeType.create(Biogenic.MOD_ID, "incinerating", Incinerating.class);
-    public static final RecipeType<Pressing> PRESSING = RecipeType.create(Biogenic.MOD_ID, "pressing", Pressing.class);
+    public static final RecipeType<GasWork> PRESSING = RecipeType.create(Biogenic.MOD_ID, "pressing", GasWork.class);
+    public static final RecipeType<GasWork> GROWING = RecipeType.create(Biogenic.MOD_ID, "growing", GasWork.class);
     private static final int GAS_SHOWN = 1000;
     private static final int TEXT_COLOR = 0xFF404040;
 
@@ -86,7 +89,8 @@ public class BiogenicJeiPlugin implements IModPlugin {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new DigestingCategory(gui), new ShreddingCategory(gui),
                 new MetalCategory(DISMANTLING, gui, ModBlocks.DISMANTLER), new MetalCategory(RECYCLING, gui, ModBlocks.METAL_RECYCLER), new BurningCategory(gui),
-                new IncineratingCategory(gui), new PressingCategory(gui));
+                new IncineratingCategory(gui), new GasWorkCategory(PRESSING, gui, ModBlocks.DIAMOND_PRESS),
+                new GasWorkCategory(GROWING, gui, ModBlocks.GROWTH_CHAMBER));
     }
 
     @Override
@@ -98,6 +102,7 @@ public class BiogenicJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(ModBlocks.POWER_PLANT_CONTROLLER.toStack(), BURNING);
         registration.addRecipeCatalyst(ModBlocks.INCINERATOR_CONTROLLER.toStack(), INCINERATING);
         registration.addRecipeCatalyst(ModBlocks.DIAMOND_PRESS.toStack(), PRESSING);
+        registration.addRecipeCatalyst(ModBlocks.GROWTH_CHAMBER.toStack(), GROWING);
     }
 
     @Override
@@ -115,11 +120,15 @@ public class BiogenicJeiPlugin implements IModPlugin {
         metals.forEach(stack -> recycling.add(metalWork(stack, false)));
         registration.addRecipes(RECYCLING, recycling);
         registration.addRecipes(BURNING, List.of(new Burning(GAS_SHOWN, (long) GAS_SHOWN * Config.ENERGY_PER_GAS.get())));
-        registration.addRecipes(PRESSING, List.of(new Pressing(Config.PRESS_COAL.get(), Config.PRESS_CARBON_DIOXIDE.get(),
-                Config.PRESS_TICKS.get(), Config.PRESS_ENERGY.get())));
+        registration.addRecipes(PRESSING, List.of(new GasWork(new ItemStack(Items.COAL, Config.PRESS_COAL.get()),
+                ModFluids.CARBON_DIOXIDE.get(), Config.PRESS_CARBON_DIOXIDE.get(), Config.PRESS_TICKS.get(), Config.PRESS_ENERGY.get(),
+                ModItems.ROUGH_DIAMOND.toStack())));
+        registration.addRecipes(GROWING, List.of(new GasWork(ModItems.ROUGH_DIAMOND.toStack(), ModFluids.BIOGAS.get(),
+                Config.CHAMBER_GAS.get(), Config.CHAMBER_TICKS.get(), Config.CHAMBER_ENERGY.get(),
+                new ItemStack(Items.DIAMOND, Config.CHAMBER_DIAMONDS.get()))));
         TreeMap<Integer, List<ItemStack>> fuels = new TreeMap<>(Comparator.reverseOrder());
         BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> FuelValue.of(stack) > 0)
-                .forEach(stack -> fuels.computeIfAbsent(FuelValue.of(stack), energy -> new ArrayList<>()).add(stack));
+                .forEach(stack -> fuels.computeIfAbsent(FuelValue.of(stack), gas -> new ArrayList<>()).add(stack));
         registration.addRecipes(INCINERATING, fuels.entrySet().stream()
                 .map(entry -> new Incinerating(entry.getValue(), entry.getKey())).toList());
     }
@@ -133,6 +142,7 @@ public class BiogenicJeiPlugin implements IModPlugin {
         machine(registration, MachineScreen.Dismantler.class, DISMANTLING);
         machine(registration, MachineScreen.MetalRecycler.class, RECYCLING);
         machine(registration, MachineScreen.DiamondPress.class, PRESSING);
+        machine(registration, MachineScreen.GrowthChamber.class, GROWING);
     }
 
     private static void machine(IGuiHandlerRegistration registration, Class<? extends MachineScreen> screen, RecipeType<?> type) {
@@ -298,38 +308,33 @@ public class BiogenicJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, Incinerating recipe, IFocusGroup focuses) {
             builder.addInputSlot(1, 5).setStandardSlotBackground().addItemStacks(recipe.fuel());
-            int gas = Math.max(1, gas(recipe));
-            builder.addOutputSlot(52, 5).setStandardSlotBackground().setFluidRenderer(gas, false, 16, 16)
-                    .addFluidStack(ModFluids.CARBON_DIOXIDE.get(), gas);
-        }
-
-        private static int gas(Incinerating recipe) {
-            return recipe.energy() / Config.ENERGY_PER_CARBON_DIOXIDE.get();
+            builder.addOutputSlot(52, 5).setStandardSlotBackground().setFluidRenderer(recipe.gas(), false, 16, 16)
+                    .addFluidStack(ModFluids.CARBON_DIOXIDE.get(), recipe.gas());
         }
 
         @Override
         public void createRecipeExtras(IRecipeExtrasBuilder builder, Incinerating recipe, IFocusGroup focuses) {
-            builder.addAnimatedRecipeArrow(Math.max(1, recipe.energy() / Config.INCINERATOR_ENERGY.get())).setPosition(23, 5);
-            builder.addText(Component.literal(InfoSource.number(gas(recipe)) + " mB"), 46, 10).setPosition(74, 9).setColor(TEXT_COLOR);
-            builder.addText(energyText(recipe.energy()), 52, 10).setPosition(120, 9).setColor(TEXT_COLOR);
+            builder.addAnimatedRecipeArrow(Math.max(1, recipe.gas() / Config.INCINERATOR_GAS.get())).setPosition(23, 5);
+            builder.addText(Component.literal(InfoSource.number(recipe.gas()) + " mB"), 46, 10).setPosition(74, 9).setColor(TEXT_COLOR);
+            builder.addText(energyText((long) recipe.gas() * Config.INCINERATOR_ENERGY.get()), 52, 10).setPosition(120, 9).setColor(TEXT_COLOR);
         }
     }
 
-    private static class PressingCategory extends Category<Pressing> {
-        PressingCategory(IGuiHelper gui) {
-            super(PRESSING, gui, ModBlocks.DIAMOND_PRESS, 172);
+    private static class GasWorkCategory extends Category<GasWork> {
+        GasWorkCategory(RecipeType<GasWork> type, IGuiHelper gui, ItemLike machine) {
+            super(type, gui, machine, 172);
         }
 
         @Override
-        public void setRecipe(IRecipeLayoutBuilder builder, Pressing recipe, IFocusGroup focuses) {
-            builder.addInputSlot(1, 5).setStandardSlotBackground().addItemStack(new ItemStack(Items.COAL, recipe.coal()));
+        public void setRecipe(IRecipeLayoutBuilder builder, GasWork recipe, IFocusGroup focuses) {
+            builder.addInputSlot(1, 5).setStandardSlotBackground().addItemStack(recipe.input());
             builder.addInputSlot(19, 5).setStandardSlotBackground().setFluidRenderer(recipe.gas(), false, 16, 16)
-                    .addFluidStack(ModFluids.CARBON_DIOXIDE.get(), recipe.gas());
-            builder.addOutputSlot(70, 5).setStandardSlotBackground().addItemStack(new ItemStack(Items.DIAMOND));
+                    .addFluidStack(recipe.fluid(), recipe.gas());
+            builder.addOutputSlot(70, 5).setStandardSlotBackground().addItemStack(recipe.output());
         }
 
         @Override
-        public void createRecipeExtras(IRecipeExtrasBuilder builder, Pressing recipe, IFocusGroup focuses) {
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, GasWork recipe, IFocusGroup focuses) {
             builder.addAnimatedRecipeArrow(recipe.ticks()).setPosition(41, 5);
             builder.addText(Component.literal(InfoSource.number(recipe.gas()) + " mB"), 80, 10).setPosition(92, 3).setColor(TEXT_COLOR);
             builder.addText(energyText(recipe.energy()), 80, 10).setPosition(92, 14).setColor(TEXT_COLOR);

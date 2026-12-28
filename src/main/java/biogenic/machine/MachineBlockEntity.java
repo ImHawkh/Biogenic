@@ -137,9 +137,10 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     public static int energyCapacity() {
-        // The press only needs enough for one tick at its highest speed.
-        long press = 3L * Math.ceilDiv(Config.PRESS_ENERGY.get(), Config.PRESS_TICKS.get());
-        return (int) Math.min(Integer.MAX_VALUE, Math.max(Math.max(MIN_ENERGY_CAPACITY, press),
+        // Press and chamber only need enough for one tick at their highest speed.
+        long slow = 3L * Math.max(Math.ceilDiv(Config.PRESS_ENERGY.get(), Config.PRESS_TICKS.get()),
+                Math.ceilDiv(Config.CHAMBER_ENERGY.get(), Config.CHAMBER_TICKS.get()));
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(Math.max(MIN_ENERGY_CAPACITY, slow),
                 Math.max(Config.SHREDDER_ENERGY.get(), Config.METAL_ENERGY.get())));
     }
 

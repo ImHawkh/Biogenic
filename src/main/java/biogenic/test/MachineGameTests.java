@@ -9,6 +9,7 @@ import biogenic.registry.ModBlocks;
 import biogenic.registry.ModComponents;
 import biogenic.registry.ModFluids;
 import biogenic.registry.ModItems;
+import biogenic.machine.GasMachineBlockEntity;
 import biogenic.machine.MachineBlock;
 import biogenic.machine.MachineBlockEntity;
 import biogenic.machine.Metal;
@@ -139,11 +140,60 @@ public final class MachineGameTests {
     }
 
     static void upgrade(GameTestHelper helper, Player player, Item item) {
+        upgrade(helper, player, item, POS);
+    }
+
+    private static void upgrade(GameTestHelper helper, Player player, Item item, BlockPos pos) {
         ItemStack stack = new ItemStack(item, 2);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        BlockPos target = helper.absolutePos(POS);
+        BlockPos target = helper.absolutePos(pos);
         item.onItemUseFirst(stack, new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false)));
+    }
+
+    /** The energy used in the same time shows the speed, as the energy for each piece of work never changes. */
+    @GameTest(template = ROOM, timeoutTicks = 200)
+    public static void upgradesSpeedUpEveryMachine(GameTestHelper helper) {
+        var blocks = java.util.List.of(ModBlocks.SHREDDER.get(), ModBlocks.DISMANTLER.get(), ModBlocks.METAL_RECYCLER.get(),
+                ModBlocks.DIAMOND_PRESS.get(), ModBlocks.GROWTH_CHAMBER.get());
+        var inputs = java.util.List.of(Items.ROTTEN_FLESH, Items.IRON_SHOVEL, Items.IRON_SHOVEL, Items.COAL, ModItems.ROUGH_DIAMOND.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        int[][] left = new int[4][blocks.size()];
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos pos = new BlockPos(2, 1, 1 + 2 * i);
+            MachineBlockEntity machine = machine(helper, pos, blocks.get(i), 400_000);
+            for (int n = 0; n < 8; n++) {
+                net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(items(helper, pos, Direction.UP), new ItemStack(inputs.get(i)), false);
+            }
+            if (machine instanceof GasMachineBlockEntity gasMachine) {
+                gasMachine.gasInput().fill(new net.neoforged.neoforge.fluids.FluidStack(gasMachine.fluid(), 64_000),
+                        net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+        var sequence = helper.startSequence().thenIdle(3);
+        for (int step = 0; step <= 3; step++) {
+            int tier = step;
+            sequence = sequence.thenExecute(() -> {
+                for (int i = 0; i < blocks.size(); i++) {
+                    BlockPos pos = new BlockPos(2, 1, 1 + 2 * i);
+                    MachineBlockEntity machine = helper.getBlockEntity(pos);
+                    left[tier][i] = machine.energy().getEnergyStored();
+                    if (tier == 1 || tier == 2) {
+                        upgrade(helper, player, tier == 1 ? ModItems.ADVANCED_UPGRADE.get() : ModItems.ELITE_UPGRADE.get(), pos);
+                        check(helper, info(machine).contains("Speed: " + (tier + 1) + "x"), info(machine));
+                    }
+                }
+            }).thenIdle(30);
+        }
+        sequence.thenExecute(() -> {
+            for (int i = 0; i < blocks.size(); i++) {
+                double basic = left[0][i] - left[1][i];
+                double advanced = (left[1][i] - left[2][i]) / basic;
+                double elite = (left[2][i] - left[3][i]) / basic;
+                check(helper, basic > 0 && Math.abs(advanced - 2) < 0.15 && Math.abs(elite - 3) < 0.2,
+                        blocks.get(i) + ": " + basic + " FE, advanced " + advanced + ", elite " + elite);
+            }
+        }).thenSucceed();
     }
 
     @GameTest(template = ROOM, timeoutTicks = 500)

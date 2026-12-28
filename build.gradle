@@ -90,6 +90,17 @@ neoForge {
             systemProperty 'biogenic.screenshots', 'true'
         }
 
+        // Two players, restarts and half loaded plants. Start both at the same time, with the same folder for -PhardeningDir.
+        for (String role : ['Host', 'Guest']) {
+            create("hardening" + role) {
+                client()
+                gameDirectory = project.file("run/hardening" + role)
+                systemProperty 'biogenic.hardening', role
+                systemProperty 'biogenic.hardeningDir', project.findProperty('hardeningDir') ?: project.file('run').absolutePath
+                programArguments.addAll '--username', role
+            }
+        }
+
         // applies to all the run configs above
         configureEach {
             // Recommended logging data for a userdev environment

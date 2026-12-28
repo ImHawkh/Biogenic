@@ -8,10 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
-/** How much energy in FE a single item gives in the incinerator. Data packs can change it with the fuel_value data map. */
-public record FuelValue(int energy) {
+/** How much carbon dioxide in mB a single item gives in the incinerator. Data packs can change it with the fuel_value data map. */
+public record FuelValue(int carbonDioxide) {
     public static final Codec<FuelValue> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(0, 100_000_000).fieldOf("energy").forGetter(FuelValue::energy)
+            Codec.intRange(0, 100_000_000).fieldOf("carbon_dioxide").forGetter(FuelValue::carbonDioxide)
     ).apply(instance, FuelValue::new));
 
     public static final DataMapType<Item, FuelValue> DATA_MAP = DataMapType
@@ -26,6 +26,6 @@ public record FuelValue(int energy) {
     /** Returns 0 for everything that does not burn. */
     public static int of(ItemStack stack) {
         FuelValue value = stack.isEmpty() ? null : stack.getItemHolder().getData(DATA_MAP);
-        return value == null ? 0 : value.energy();
+        return value == null ? 0 : value.carbonDioxide();
     }
 }

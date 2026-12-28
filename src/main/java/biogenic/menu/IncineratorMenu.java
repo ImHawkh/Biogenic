@@ -35,7 +35,7 @@ public class IncineratorMenu extends HollowPlantMenu {
         return combine(6, 7);
     }
 
-    public int energyPerTick() {
+    public int gasPerTick() {
         return combine(3, 4);
     }
 

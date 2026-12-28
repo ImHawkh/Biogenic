@@ -189,7 +189,21 @@ public final class ScreenshotTour {
             case 1086 -> picture(game, "34_diamond_press_menu");
             case 1088 -> TestJeiPlugin.show(6);
             case 1096 -> picture(game, "35_jei_pressing");
-            case 1100 -> {
+            case 1098 -> {
+                game.setScreen(null);
+                onServer(game, player -> {
+                    player.closeContainer();
+                    look(player, new Vec3(51.5, Y + 3.2, 0), CHAMBER.getCenter());
+                });
+            }
+            case 1114 -> picture(game, "36_growth_chamber");
+            case 1116 -> onServer(game, player -> use(player, CHAMBER));
+            case 1132 -> picture(game, "37_growth_chamber_menu");
+            case 1134 -> TestJeiPlugin.show(7);
+            case 1142 -> picture(game, "38_jei_growing");
+            case 1144 -> TestJeiPlugin.show(5);
+            case 1152 -> picture(game, "39_jei_incinerating");
+            case 1156 -> {
                 game.setScreen(null);
                 onServer(game, player -> {
                     player.closeContainer();
@@ -198,13 +212,13 @@ public final class ScreenshotTour {
                             "advancement grant @a from biogenic:root");
                 });
             }
-            case 1110 -> {
+            case 1166 -> {
                 var advancements = game.player.connection.getAdvancements();
                 game.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(advancements));
                 advancements.setSelectedTab(advancements.get(Biogenic.id("root")), true);
             }
-            case 1126 -> picture(game, "24_advancements");
-            case 1130 -> game.stop();
+            case 1182 -> picture(game, "24_advancements");
+            case 1186 -> game.stop();
             default -> {
             }
         }
@@ -242,15 +256,15 @@ public final class ScreenshotTour {
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
     }
 
-    private static void set(ServerLevel level, BlockPos pos, Block block) {
+    static void set(ServerLevel level, BlockPos pos, Block block) {
         set(level, pos, block.defaultBlockState());
     }
 
-    private static void set(ServerLevel level, BlockPos pos, BlockState state) {
+    static void set(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_ALL);
     }
 
-    private static void digester(ServerLevel level, BlockPos corner, int width, int height, int controller, Tier tier) {
+    static void digester(ServerLevel level, BlockPos corner, int width, int height, int controller, Tier tier) {
         for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(width - 1, height - 1, width - 1))) {
             int x = pos.getX() - corner.getX();
             int y = pos.getY() - corner.getY();
@@ -270,7 +284,7 @@ public final class ScreenshotTour {
                 .setValue(ControllerBlock.FACING, Direction.NORTH));
     }
 
-    private static void build(ServerPlayer player) {
+    static void build(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         level.setDayTime(5000);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
@@ -322,7 +336,7 @@ public final class ScreenshotTour {
     }
 
     /** Collector on a belt, scanner with an extra chest, slope over a wall, curve into a digester. */
-    private static void buildBelts(ServerPlayer player) {
+    static void buildBelts(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -362,7 +376,7 @@ public final class ScreenshotTour {
     private static final BlockPos SHREDDER = new BlockPos(51, Y, 2);
 
     /** Shredder, then tanks and batteries, some of them filled. */
-    private static void buildMachines(ServerPlayer player) {
+    static void buildMachines(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         set(level, SHREDDER, ModBlocks.SHREDDER.get());
         var shredder = (biogenic.machine.ShredderBlockEntity) level.getBlockEntity(SHREDDER);
@@ -386,7 +400,13 @@ public final class ScreenshotTour {
         var press = (biogenic.machine.DiamondPressBlockEntity) level.getBlockEntity(PRESS);
         press.energy().receiveEnergy(400_000, false);
         press.items().setStackInSlot(0, new ItemStack(Items.COAL, 40));
-        press.gasInput().fill(new net.neoforged.neoforge.fluids.FluidStack(biogenic.registry.ModFluids.CARBON_DIOXIDE.get(), 90_000),
+        press.gasInput().fill(new net.neoforged.neoforge.fluids.FluidStack(biogenic.registry.ModFluids.CARBON_DIOXIDE.get(), 45_000),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        set(level, CHAMBER, ModBlocks.GROWTH_CHAMBER.get());
+        var chamber = (biogenic.machine.GrowthChamberBlockEntity) level.getBlockEntity(CHAMBER);
+        chamber.energy().receiveEnergy(400_000, false);
+        chamber.items().setStackInSlot(0, new ItemStack(biogenic.registry.ModItems.ROUGH_DIAMOND.get(), 5));
+        chamber.gasInput().fill(new net.neoforged.neoforge.fluids.FluidStack(biogenic.registry.ModFluids.BIOGAS.get(), 15_000),
                 net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         for (int i = 0; i < 4; i++) {
             Block block = i < 2 ? ModBlocks.GAS_TANK.get() : ModBlocks.BATTERY.get();
@@ -397,9 +417,10 @@ public final class ScreenshotTour {
     }
 
     private static final BlockPos PRESS = SHREDDER.above();
+    private static final BlockPos CHAMBER = PRESS.above();
 
     /** The front starts at the cable, the machine has to find the belt on its own. */
-    private static void buildSides(ServerLevel level) {
+    static void buildSides(ServerLevel level) {
         BlockPos machine = new BlockPos(53, Y, -14);
         set(level, machine, ModBlocks.SHREDDER.get().defaultBlockState().setValue(biogenic.machine.MachineBlock.FACING, Direction.EAST));
         for (int i = 1; i < 4; i++) {
@@ -415,12 +436,15 @@ public final class ScreenshotTour {
     private static final BlockPos INCINERATOR = new BlockPos(60, Y, 0);
 
     /** Incinerator with a tank for the carbon dioxide and a battery. */
-    private static void buildIncinerator(ServerPlayer player) {
+    static void buildIncinerator(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         digester(level, INCINERATOR, 5, 6, 2, Tier.BASIC);
         set(level, INCINERATOR, ModBlocks.ENERGY_PORT.get());
         set(level, INCINERATOR.offset(2, 1, 0), ModBlocks.INCINERATOR_CONTROLLER.get().defaultBlockState()
                 .setValue(ControllerBlock.FACING, Direction.NORTH));
+        BlockPos battery = INCINERATOR.west();
+        set(level, battery, ModBlocks.BATTERY.get().defaultBlockState().setValue(biogenic.storage.StorageBlock.FACING, Direction.EAST));
+        ((biogenic.storage.StorageBlockEntity) level.getBlockEntity(battery)).insert(10_000_000, false);
         for (int x = 65; x < 68; x++) {
             set(level, new BlockPos(x, Y + 1, 0), ModBlocks.GAS_PIPE.get());
         }

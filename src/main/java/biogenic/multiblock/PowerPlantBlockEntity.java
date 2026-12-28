@@ -44,7 +44,7 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
     private int size;
     private int energyPerTick;
     private final IFluidHandler gasInput = new InputOnly(gas);
-    private final EnergyBuffer energy = new EnergyBuffer(() -> energyCapacity(size), this::setChanged);
+    private final EnergyBuffer energy = new EnergyBuffer(false, () -> energyCapacity(size), this::setChanged);
 
     private final ContainerData data = new ContainerData() {
         @Override

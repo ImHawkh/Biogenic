@@ -18,6 +18,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DISMANTLER = register("block.dismantler.dismantle");
     public static final DeferredHolder<SoundEvent, SoundEvent> METAL_RECYCLER = register("block.metal_recycler.melt");
     public static final DeferredHolder<SoundEvent, SoundEvent> DIAMOND_PRESS = register("block.diamond_press.press");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GROWTH_CHAMBER = register("block.growth_chamber.grow");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLLECTOR = register("block.waste_collector.collect");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {

@@ -232,7 +232,12 @@ public class PortBlockEntity extends BlockEntity implements InfoSource {
 
         @Override
         public int receiveEnergy(int toReceive, boolean simulate) {
-            return 0;
+            int amount = Math.min(toReceive, left());
+            int moved = amount <= 0 ? 0 : target.get().receiveEnergy(amount, simulate);
+            if (!simulate) {
+                use(moved);
+            }
+            return moved;
         }
 
         @Override
@@ -257,12 +262,12 @@ public class PortBlockEntity extends BlockEntity implements InfoSource {
 
         @Override
         public boolean canExtract() {
-            return true;
+            return target.get().canExtract();
         }
 
         @Override
         public boolean canReceive() {
-            return false;
+            return target.get().canReceive();
         }
     }
 }

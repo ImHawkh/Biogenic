@@ -144,7 +144,7 @@ public class DigesterBlockEntity extends HollowPlantBlockEntity {
 
     /** Batches that fit into the digester at the same time. */
     public int maxBatches() {
-        return Math.ceilDiv(volume, Config.BLOCKS_PER_BATCH.get());
+        return 1 + volume / Config.BLOCKS_PER_EXTRA_BATCH.get();
     }
 
     public int batches() {

@@ -4,9 +4,11 @@ import biogenic.InfoSource;
 import biogenic.Transport;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -52,7 +54,7 @@ public abstract class HollowPlantBlockEntity extends ControllerBlockEntity {
     };
     private final IItemHandler trashInput = new InputOnly();
     private final BoxFinder finder;
-    private final Transport productPort;
+    private final List<Transport> neededPorts;
     protected int volume;
     private int sentFill = -1;
     // Client only.
@@ -60,11 +62,11 @@ public abstract class HollowPlantBlockEntity extends ControllerBlockEntity {
     private BlockPos shownMin = BlockPos.ZERO;
     private BlockPos shownSize = BlockPos.ZERO;
 
-    /** @param productPort the plant needs at least one of these besides an input */
-    HollowPlantBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, BoxFinder finder, Transport productPort) {
+    /** @param neededPorts the plant needs at least one of each besides an input for items */
+    HollowPlantBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, BoxFinder finder, Transport... neededPorts) {
         super(type, pos, state);
         this.finder = finder;
-        this.productPort = productPort;
+        this.neededPorts = List.of(neededPorts);
     }
 
     static BoxFinder finder(Transport... ports) {
@@ -130,7 +132,7 @@ public abstract class HollowPlantBlockEntity extends ControllerBlockEntity {
         BoxFinder.Box box = result.complete().isEmpty() ? result.closest() : result.complete().getFirst();
         List<BlockPos> ports = new ArrayList<>();
         boolean input = false;
-        boolean product = false;
+        Set<Transport> found = EnumSet.noneOf(Transport.class);
         for (BlockPos cursor : BlockPos.betweenClosed(box.min(), box.max())) {
             BlockState state = level.getBlockState(cursor);
             if (!box.isWall(cursor)) {
@@ -143,7 +145,7 @@ public abstract class HollowPlantBlockEntity extends ControllerBlockEntity {
                 }
                 ports.add(cursor.immutable());
                 input |= PortBlock.is(state, Transport.ITEMS) && !state.getValue(ItemPortBlock.OUTPUT);
-                product |= PortBlock.is(state, productPort);
+                found.add(((PortBlock) state.getBlock()).transport());
             } else if (!StructureScan.isWall(state) && !cursor.equals(worldPosition)) {
                 return StructureScan.failed(cursor, StructureScan.wrongBlock(level, cursor));
             }
@@ -151,8 +153,10 @@ public abstract class HollowPlantBlockEntity extends ControllerBlockEntity {
         if (!input) {
             return StructureScan.failed(worldPosition, StructureScan.message("needs_item_port"));
         }
-        if (!product) {
-            return StructureScan.failed(worldPosition, StructureScan.message(productPort == Transport.GAS ? "needs_gas_port" : "needs_energy_port"));
+        for (Transport port : neededPorts) {
+            if (!found.contains(port)) {
+                return StructureScan.failed(worldPosition, StructureScan.message(port == Transport.GAS ? "needs_gas_port" : "needs_energy_port"));
+            }
         }
         return new StructureScan(null, box.min(), box.max(), box.innerVolume(), ports);
     }
