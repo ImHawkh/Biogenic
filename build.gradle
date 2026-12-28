@@ -215,4 +215,5 @@ idea {
 // The game tests are only for development.
 tasks.named('jar', Jar) {
     exclude 'biogenic/test/**', 'data/biogenic/structure/**'
+    from 'LICENSE'
 }
