@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "biogenic:block/gas_tank_front",
+    "side": "biogenic:block/gas_tank_side_carbon_dioxide_4",
+    "top": "biogenic:block/gas_tank_top"
+  }
+}

@@ -1,6 +1,7 @@
 package biogenic;
 
 import biogenic.conveyor.BeltUpdate;
+import biogenic.machine.MetalValue;
 import biogenic.registry.ModBlockEntities;
 import biogenic.registry.ModBlocks;
 import biogenic.registry.ModComponents;
@@ -33,6 +34,8 @@ public final class Biogenic {
 
         modBus.addListener(ModBlockEntities::registerCapabilities);
         modBus.addListener(GasValue::registerDataMap);
+        modBus.addListener(FuelValue::registerDataMap);
+        modBus.addListener(MetalValue::registerDataMap);
         modBus.addListener(BeltUpdate::register);
 
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);

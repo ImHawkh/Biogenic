@@ -18,6 +18,8 @@ public final class ModTriggers {
             TRIGGERS.register("biggest_digester_complete", () -> new PlayerTrigger());
     public static final DeferredHolder<CriterionTrigger<?>, PlayerTrigger> POWER_PLANT =
             TRIGGERS.register("power_plant_complete", () -> new PlayerTrigger());
+    public static final DeferredHolder<CriterionTrigger<?>, PlayerTrigger> INCINERATOR =
+            TRIGGERS.register("incinerator_complete", () -> new PlayerTrigger());
 
     private ModTriggers() {
     }

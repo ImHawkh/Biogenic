@@ -52,8 +52,20 @@ public class PipeBlockEntity extends BlockEntity implements InfoSource {
     @Override
     public void addInfo(Consumer<Component> lines) {
         long moved = movedPerSecond();
-        lines.accept(moved == 0 ? InfoSource.info("empty")
-                : InfoSource.info(transport() == Transport.GAS ? "contains_gas" : "contains_energy"));
+        if (moved == 0) {
+            lines.accept(InfoSource.info("empty"));
+        } else if (transport() == Transport.ENERGY) {
+            lines.accept(InfoSource.info("contains_energy"));
+        } else if (level instanceof ServerLevel serverLevel) {
+            // Both gases can share the same pipes.
+            PipeNetwork<IFluidHandler> network = PipeNetwork.get(serverLevel, worldPosition, Capabilities.FluidHandler.BLOCK);
+            if (network.sees(false)) {
+                lines.accept(InfoSource.info("contains_gas"));
+            }
+            if (network.sees(true)) {
+                lines.accept(InfoSource.info("contains_carbon_dioxide"));
+            }
+        }
         lines.accept(InfoSource.flow(transport(), moved, limit()));
     }
 
@@ -93,7 +105,7 @@ public class PipeBlockEntity extends BlockEntity implements InfoSource {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return stack.is(ModFluids.BIOGAS.get());
+            return ModFluids.isGas(stack);
         }
 
         @Override
@@ -101,10 +113,13 @@ public class PipeBlockEntity extends BlockEntity implements InfoSource {
             if (!isFluidValid(0, resource) || pipe.isRemoved() || !(pipe.level instanceof ServerLevel serverLevel)) {
                 return 0;
             }
-            return PipeNetwork.get(serverLevel, pipe.worldPosition, Capabilities.FluidHandler.BLOCK)
-                    .distribute(resource.getAmount(), action.simulate(), source, (handler, amount, simulate) ->
-                            handler.fill(resource.copyWithAmount(amount),
-                                    simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE));
+            PipeNetwork<IFluidHandler> network = PipeNetwork.get(serverLevel, pipe.worldPosition, Capabilities.FluidHandler.BLOCK);
+            int moved = network.distribute(resource.getAmount(), action.simulate(), source, (handler, amount, simulate) ->
+                    handler.fill(resource.copyWithAmount(amount), simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE));
+            if (moved > 0 && action.execute()) {
+                network.sawGas(resource.is(ModFluids.CARBON_DIOXIDE.get()));
+            }
+            return moved;
         }
 
         @Override

@@ -1,0 +1,31 @@
+{
+  "parent": "biogenic:power_plant",
+  "display": {
+    "icon": {
+      "id": "biogenic:dismantler"
+    },
+    "title": {
+      "translate": "advancements.biogenic.dismantler.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.dismantler.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:iron_scrap",
+              "biogenic:gold_scrap",
+              "biogenic:copper_scrap"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

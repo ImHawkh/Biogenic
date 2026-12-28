@@ -22,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -43,45 +42,9 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
     };
     /** Flywheels times depth, 0 while incomplete. */
     private int size;
-    private int energy;
     private int energyPerTick;
     private final IFluidHandler gasInput = new InputOnly(gas);
-    private final IEnergyStorage energyOutput = new IEnergyStorage() {
-        @Override
-        public int receiveEnergy(int toReceive, boolean simulate) {
-            return 0;
-        }
-
-        @Override
-        public int extractEnergy(int toExtract, boolean simulate) {
-            int extracted = Math.clamp(toExtract, 0, energy);
-            if (!simulate && extracted > 0) {
-                energy -= extracted;
-                setChanged();
-            }
-            return extracted;
-        }
-
-        @Override
-        public int getEnergyStored() {
-            return energy;
-        }
-
-        @Override
-        public int getMaxEnergyStored() {
-            return energyCapacity(size);
-        }
-
-        @Override
-        public boolean canExtract() {
-            return true;
-        }
-
-        @Override
-        public boolean canReceive() {
-            return false;
-        }
-    };
+    private final EnergyBuffer energy = new EnergyBuffer(() -> energyCapacity(size), this::setChanged);
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -89,8 +52,8 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
             // Menu data is sent as 16 bit numbers, so bigger values are split.
             return switch (index) {
                 case 0 -> gas.getFluidAmount() & 0xFFFF;
-                case 1 -> energy & 0xFFFF;
-                case 2 -> energy >>> 16;
+                case 1 -> energy.getEnergyStored() & 0xFFFF;
+                case 2 -> energy.getEnergyStored() >>> 16;
                 case 3 -> energyPerTick & 0xFFFF;
                 case 4 -> energyPerTick >>> 16;
                 case 5 -> gas.getFluidAmount() >>> 16;
@@ -134,7 +97,7 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
     }
 
     public int energy() {
-        return energy;
+        return energy.getEnergyStored();
     }
 
     /** The biggest complete box wins. */
@@ -210,25 +173,13 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
         gas.setCapacity(gasCapacity(size));
         int maxBurn = size * Config.BURN_RATE.get();
         int burn = Math.min(maxBurn, gas.getFluidAmount());
-        // A plant that got smaller can hold more energy than it has room for.
-        burn = Math.clamp((energyCapacity(size) - energy) / perGas, 0, burn);
+        burn = Math.min(burn, energy.space() / perGas);
         energyPerTick = burn * perGas;
         if (burn > 0) {
             gas.drain(burn, IFluidHandler.FluidAction.EXECUTE);
-            energy += energyPerTick;
-            setChanged();
+            energy.add(energyPerTick);
         }
-        for (PortSide side : portSides(Transport.ENERGY)) {
-            if (energy == 0) {
-                break;
-            }
-            IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, side.pos(), side.side());
-            if (target != null && target.canReceive()) {
-                int moved = target.receiveEnergy(Math.min(energy, side.port().left()), false);
-                energyOutput.extractEnergy(moved, false);
-                side.port().use(moved);
-            }
-        }
+        pushEnergy(energy);
         updateFlywheel(burn / (float) maxBurn);
         return burn > 0;
     }
@@ -263,13 +214,13 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
         lines.accept(InfoSource.info("producing_max", Transport.ENERGY.perSecond(energyPerTick * 20L),
                 Transport.ENERGY.perSecond(20L * size * Config.BURN_RATE.get() * Config.ENERGY_PER_GAS.get())));
         lines.accept(InfoSource.gas(gas.getFluidAmount(), gasCapacity(size)));
-        lines.accept(InfoSource.energy(energy, energyCapacity(size)));
+        lines.accept(InfoSource.energy(energy(), energyCapacity(size)));
     }
 
     @Override
     void addPortInfo(PortBlockEntity port, Consumer<Component> lines) {
         lines.accept(port.transport() == Transport.GAS ? InfoSource.gas(gas.getFluidAmount(), gasCapacity(size))
-                : InfoSource.energy(energy, energyCapacity(size)));
+                : InfoSource.energy(energy(), energyCapacity(size)));
     }
 
     @Override
@@ -279,7 +230,7 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
 
     @Override
     IEnergyStorage portEnergy() {
-        return energyOutput;
+        return energy;
     }
 
     @Override
@@ -296,14 +247,14 @@ public class PowerPlantBlockEntity extends ControllerBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Gas", gas.writeToNBT(registries, new CompoundTag()));
-        tag.putInt("Energy", energy);
+        tag.putInt("Energy", energy());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         gas.readFromNBT(registries, tag.getCompound("Gas"));
-        energy = Math.max(tag.getInt("Energy"), 0);
+        energy.load(tag.getInt("Energy"));
     }
 
     private record InputOnly(FluidTank inner) implements IFluidHandler {

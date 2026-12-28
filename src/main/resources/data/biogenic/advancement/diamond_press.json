@@ -1,0 +1,29 @@
+{
+  "parent": "biogenic:incinerator",
+  "display": {
+    "icon": {
+      "id": "biogenic:diamond_press"
+    },
+    "title": {
+      "translate": "advancements.biogenic.diamond_press.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.diamond_press.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "biogenic:diamond_press"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

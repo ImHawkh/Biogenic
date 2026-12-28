@@ -1,0 +1,20 @@
+{
+  "parent": "biogenic:power_plant",
+  "display": {
+    "icon": {
+      "id": "biogenic:incinerator_controller"
+    },
+    "title": {
+      "translate": "advancements.biogenic.incinerator.title"
+    },
+    "description": {
+      "translate": "advancements.biogenic.incinerator.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "biogenic:incinerator_complete"
+    }
+  }
+}

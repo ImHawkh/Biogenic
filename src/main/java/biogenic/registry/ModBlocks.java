@@ -8,15 +8,19 @@ import biogenic.conveyor.ConveyorBlock;
 import biogenic.conveyor.ScannerBlock;
 import biogenic.multiblock.DigesterControllerBlock;
 import biogenic.multiblock.FlywheelBlock;
+import biogenic.multiblock.IncineratorControllerBlock;
 import biogenic.multiblock.ItemPortBlock;
 import biogenic.multiblock.PlantCasingBlock;
 import biogenic.multiblock.PlantGlassBlock;
 import biogenic.multiblock.PortBlock;
 import biogenic.multiblock.PowerPlantControllerBlock;
 import biogenic.network.PipeBlock;
-import biogenic.shredder.ShredderBlock;
+import biogenic.machine.DiamondPressBlockEntity;
+import biogenic.machine.MachineBlock;
+import biogenic.machine.MetalBlockEntity;
+import biogenic.machine.ShredderBlockEntity;
 import biogenic.storage.BatteryBlockEntity;
-import biogenic.storage.GasTankBlockEntity;
+import biogenic.storage.GasTankBlock;
 import biogenic.storage.StorageBlock;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -45,6 +49,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("digester_controller", DigesterControllerBlock::new, machine());
     public static final DeferredBlock<PowerPlantControllerBlock> POWER_PLANT_CONTROLLER =
             BLOCKS.registerBlock("power_plant_controller", PowerPlantControllerBlock::new, machine());
+    public static final DeferredBlock<IncineratorControllerBlock> INCINERATOR_CONTROLLER =
+            BLOCKS.registerBlock("incinerator_controller", IncineratorControllerBlock::new, machine());
     public static final DeferredBlock<FlywheelBlock> FLYWHEEL =
             BLOCKS.registerBlock("flywheel", FlywheelBlock::new, machine().noOcclusion());
     public static final Map<Tier, DeferredBlock<ItemPortBlock>> ITEM_PORTS =
@@ -67,10 +73,16 @@ public final class ModBlocks {
     public static final DeferredBlock<CollectorBlock> WASTE_COLLECTOR =
             BLOCKS.registerBlock("waste_collector", CollectorBlock::new, machine());
 
-    public static final DeferredBlock<ShredderBlock> SHREDDER =
-            BLOCKS.registerBlock("shredder", ShredderBlock::new, machine());
-    public static final DeferredBlock<StorageBlock> GAS_TANK =
-            BLOCKS.registerBlock("gas_tank", properties -> new StorageBlock(GasTankBlockEntity::new, properties), machine());
+    public static final DeferredBlock<MachineBlock> SHREDDER =
+            BLOCKS.registerBlock("shredder", properties -> new MachineBlock(ShredderBlockEntity::new, properties), machine());
+    public static final DeferredBlock<MachineBlock> DISMANTLER =
+            BLOCKS.registerBlock("dismantler", properties -> new MachineBlock(MetalBlockEntity::dismantler, properties), machine());
+    public static final DeferredBlock<MachineBlock> METAL_RECYCLER =
+            BLOCKS.registerBlock("metal_recycler", properties -> new MachineBlock(MetalBlockEntity::recycler, properties), machine());
+    public static final DeferredBlock<MachineBlock> DIAMOND_PRESS =
+            BLOCKS.registerBlock("diamond_press", properties -> new MachineBlock(DiamondPressBlockEntity::new, properties), machine());
+    public static final DeferredBlock<GasTankBlock> GAS_TANK =
+            BLOCKS.registerBlock("gas_tank", GasTankBlock::new, machine());
     public static final DeferredBlock<StorageBlock> BATTERY =
             BLOCKS.registerBlock("battery", properties -> new StorageBlock(BatteryBlockEntity::new, properties), machine());
 

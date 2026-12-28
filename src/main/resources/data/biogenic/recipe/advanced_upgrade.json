@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    " M ",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    }
+  },
+  "result": {
+    "id": "biogenic:advanced_upgrade",
+    "count": 1
+  }
+}

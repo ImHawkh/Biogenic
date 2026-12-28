@@ -1,6 +1,8 @@
 package biogenic.item;
 
 import biogenic.Biogenic;
+import biogenic.machine.MachineBlock;
+import biogenic.machine.MachineBlockEntity;
 import biogenic.multiblock.ItemPortBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,6 +54,9 @@ public class WrenchItem extends Item {
         BlockState changed = null;
         if (state.hasProperty(ItemPortBlock.OUTPUT)) {
             changed = state.cycle(ItemPortBlock.OUTPUT);
+        } else if (state.getBlock() instanceof MachineBlock) {
+            changed = state.setValue(MachineBlock.FACING,
+                    MachineBlockEntity.nextFront(level, pos, state.getValue(MachineBlock.FACING)));
         } else if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
             changed = state.setValue(HorizontalDirectionalBlock.FACING,
                     state.getValue(HorizontalDirectionalBlock.FACING).getClockWise());

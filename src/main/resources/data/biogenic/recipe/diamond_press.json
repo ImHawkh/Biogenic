@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "VHV",
+    "ZIZ"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    },
+    "V": {
+      "item": "minecraft:piston"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "biogenic:diamond_press",
+    "count": 1
+  }
+}

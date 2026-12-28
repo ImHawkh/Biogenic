@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "MHM",
+    "ZIZ"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    }
+  },
+  "result": {
+    "id": "biogenic:dismantler",
+    "count": 1
+  }
+}

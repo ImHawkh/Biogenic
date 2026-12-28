@@ -1,0 +1,350 @@
+{
+  "values": {
+    "minecraft:iron_helmet": {
+      "metal": "iron",
+      "nuggets": 45
+    },
+    "minecraft:iron_chestplate": {
+      "metal": "iron",
+      "nuggets": 72
+    },
+    "minecraft:iron_leggings": {
+      "metal": "iron",
+      "nuggets": 63
+    },
+    "minecraft:iron_boots": {
+      "metal": "iron",
+      "nuggets": 36
+    },
+    "minecraft:iron_sword": {
+      "metal": "iron",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:iron_pickaxe": {
+      "metal": "iron",
+      "nuggets": 27,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:iron_axe": {
+      "metal": "iron",
+      "nuggets": 27,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:iron_shovel": {
+      "metal": "iron",
+      "nuggets": 9,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:iron_hoe": {
+      "metal": "iron",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:iron_horse_armor": {
+      "metal": "iron",
+      "nuggets": 36
+    },
+    "minecraft:chainmail_helmet": {
+      "metal": "iron",
+      "nuggets": 22
+    },
+    "minecraft:chainmail_chestplate": {
+      "metal": "iron",
+      "nuggets": 36
+    },
+    "minecraft:chainmail_leggings": {
+      "metal": "iron",
+      "nuggets": 31
+    },
+    "minecraft:chainmail_boots": {
+      "metal": "iron",
+      "nuggets": 18
+    },
+    "minecraft:shears": {
+      "metal": "iron",
+      "nuggets": 18
+    },
+    "minecraft:bucket": {
+      "metal": "iron",
+      "nuggets": 27
+    },
+    "minecraft:shield": {
+      "metal": "iron",
+      "nuggets": 9,
+      "parts": [
+        {
+          "item": "minecraft:oak_planks",
+          "count": 6
+        }
+      ]
+    },
+    "minecraft:flint_and_steel": {
+      "metal": "iron",
+      "nuggets": 9,
+      "parts": [
+        {
+          "item": "minecraft:flint",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:iron_door": {
+      "metal": "iron",
+      "nuggets": 18
+    },
+    "minecraft:iron_trapdoor": {
+      "metal": "iron",
+      "nuggets": 36
+    },
+    "minecraft:iron_bars": {
+      "metal": "iron",
+      "nuggets": 3
+    },
+    "minecraft:chain": {
+      "metal": "iron",
+      "nuggets": 11
+    },
+    "minecraft:lantern": {
+      "metal": "iron",
+      "nuggets": 8,
+      "parts": [
+        {
+          "item": "minecraft:torch",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:soul_lantern": {
+      "metal": "iron",
+      "nuggets": 8,
+      "parts": [
+        {
+          "item": "minecraft:soul_torch",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:minecart": {
+      "metal": "iron",
+      "nuggets": 45
+    },
+    "minecraft:hopper": {
+      "metal": "iron",
+      "nuggets": 45,
+      "parts": [
+        {
+          "item": "minecraft:chest",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:cauldron": {
+      "metal": "iron",
+      "nuggets": 63
+    },
+    "minecraft:compass": {
+      "metal": "iron",
+      "nuggets": 36,
+      "parts": [
+        {
+          "item": "minecraft:redstone",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:crossbow": {
+      "metal": "iron",
+      "nuggets": 13,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 3
+        },
+        {
+          "item": "minecraft:string",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:tripwire_hook": {
+      "metal": "iron",
+      "nuggets": 4
+    },
+    "minecraft:heavy_weighted_pressure_plate": {
+      "metal": "iron",
+      "nuggets": 18
+    },
+    "minecraft:smithing_table": {
+      "metal": "iron",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:oak_planks",
+          "count": 4
+        }
+      ]
+    },
+    "minecraft:anvil": {
+      "metal": "iron",
+      "nuggets": 279
+    },
+    "minecraft:chipped_anvil": {
+      "metal": "iron",
+      "nuggets": 186
+    },
+    "minecraft:damaged_anvil": {
+      "metal": "iron",
+      "nuggets": 93
+    },
+    "minecraft:rail": {
+      "metal": "iron",
+      "nuggets": 3
+    },
+    "minecraft:detector_rail": {
+      "metal": "iron",
+      "nuggets": 9
+    },
+    "minecraft:golden_helmet": {
+      "metal": "gold",
+      "nuggets": 45
+    },
+    "minecraft:golden_chestplate": {
+      "metal": "gold",
+      "nuggets": 72
+    },
+    "minecraft:golden_leggings": {
+      "metal": "gold",
+      "nuggets": 63
+    },
+    "minecraft:golden_boots": {
+      "metal": "gold",
+      "nuggets": 36
+    },
+    "minecraft:golden_sword": {
+      "metal": "gold",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:golden_pickaxe": {
+      "metal": "gold",
+      "nuggets": 27,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:golden_axe": {
+      "metal": "gold",
+      "nuggets": 27,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:golden_shovel": {
+      "metal": "gold",
+      "nuggets": 9,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:golden_hoe": {
+      "metal": "gold",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      ]
+    },
+    "minecraft:golden_horse_armor": {
+      "metal": "gold",
+      "nuggets": 36
+    },
+    "minecraft:clock": {
+      "metal": "gold",
+      "nuggets": 36,
+      "parts": [
+        {
+          "item": "minecraft:redstone",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:light_weighted_pressure_plate": {
+      "metal": "gold",
+      "nuggets": 18
+    },
+    "minecraft:powered_rail": {
+      "metal": "gold",
+      "nuggets": 9
+    },
+    "minecraft:lightning_rod": {
+      "metal": "copper",
+      "nuggets": 27
+    },
+    "minecraft:spyglass": {
+      "metal": "copper",
+      "nuggets": 18,
+      "parts": [
+        {
+          "item": "minecraft:amethyst_shard",
+          "count": 1
+        }
+      ]
+    },
+    "minecraft:brush": {
+      "metal": "copper",
+      "nuggets": 9,
+      "parts": [
+        {
+          "item": "minecraft:stick",
+          "count": 1
+        },
+        {
+          "item": "minecraft:feather",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

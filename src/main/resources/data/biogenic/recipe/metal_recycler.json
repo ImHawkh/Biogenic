@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "IHI",
+    "ZMZ"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "O": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "M": {
+      "item": "biogenic:motor"
+    }
+  },
+  "result": {
+    "id": "biogenic:metal_recycler",
+    "count": 1
+  }
+}

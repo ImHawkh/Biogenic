@@ -1,0 +1,19 @@
+{
+  "values": {
+    "#c:rods/wooden": {
+      "energy": 2500
+    },
+    "#minecraft:planks": {
+      "energy": 5000
+    },
+    "#minecraft:wool": {
+      "energy": 10000
+    },
+    "#minecraft:logs": {
+      "energy": 20000
+    },
+    "#c:leathers": {
+      "energy": 20000
+    }
+  }
+}

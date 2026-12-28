@@ -20,6 +20,16 @@
       }
     ]
   },
+  "block.incinerator.burn": {
+    "subtitle": "subtitles.biogenic.incinerator",
+    "sounds": [
+      {
+        "name": "minecraft:block/campfire/crackle1",
+        "volume": 0.6,
+        "attenuation_distance": 8
+      }
+    ]
+  },
   "block.plant.complete": {
     "subtitle": "subtitles.biogenic.plant_complete",
     "sounds": [
@@ -37,6 +47,36 @@
       {
         "name": "minecraft:minecart/base",
         "volume": 0.12,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "block.dismantler.dismantle": {
+    "subtitle": "subtitles.biogenic.dismantler",
+    "sounds": [
+      {
+        "name": "minecraft:minecart/base",
+        "volume": 0.1,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "block.metal_recycler.melt": {
+    "subtitle": "subtitles.biogenic.metal_recycler",
+    "sounds": [
+      {
+        "name": "minecraft:block/blastfurnace/blastfurnace2",
+        "volume": 0.5,
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "block.diamond_press.press": {
+    "subtitle": "subtitles.biogenic.diamond_press",
+    "sounds": [
+      {
+        "name": "minecraft:minecart/base",
+        "volume": 0.1,
         "attenuation_distance": 8
       }
     ]

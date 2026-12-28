@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,lit=false,tier=basic": {
+      "model": "biogenic:block/diamond_press"
+    },
+    "facing=north,lit=true,tier=basic": {
+      "model": "biogenic:block/diamond_press_on"
+    },
+    "facing=north,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press"
+    },
+    "facing=north,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press_on"
+    },
+    "facing=north,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press"
+    },
+    "facing=north,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press_on"
+    },
+    "facing=east,lit=false,tier=basic": {
+      "model": "biogenic:block/diamond_press",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=basic": {
+      "model": "biogenic:block/diamond_press_on",
+      "y": 90
+    },
+    "facing=east,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press_on",
+      "y": 90
+    },
+    "facing=east,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press_on",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=basic": {
+      "model": "biogenic:block/diamond_press",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=basic": {
+      "model": "biogenic:block/diamond_press_on",
+      "y": 180
+    },
+    "facing=south,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press_on",
+      "y": 180
+    },
+    "facing=south,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press_on",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=basic": {
+      "model": "biogenic:block/diamond_press",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=basic": {
+      "model": "biogenic:block/diamond_press_on",
+      "y": 270
+    },
+    "facing=west,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_diamond_press_on",
+      "y": 270
+    },
+    "facing=west,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_diamond_press_on",
+      "y": 270
+    }
+  }
+}

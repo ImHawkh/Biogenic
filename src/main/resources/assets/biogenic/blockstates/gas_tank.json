@@ -1,138 +1,273 @@
 {
   "variants": {
-    "facing=north,fill=0": {
+    "facing=north,carbon_dioxide=false,fill=0": {
       "model": "biogenic:block/gas_tank_0"
     },
-    "facing=north,fill=1": {
+    "facing=north,carbon_dioxide=true,fill=0": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_0"
+    },
+    "facing=north,carbon_dioxide=false,fill=1": {
       "model": "biogenic:block/gas_tank_1"
     },
-    "facing=north,fill=2": {
+    "facing=north,carbon_dioxide=true,fill=1": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_1"
+    },
+    "facing=north,carbon_dioxide=false,fill=2": {
       "model": "biogenic:block/gas_tank_2"
     },
-    "facing=north,fill=3": {
+    "facing=north,carbon_dioxide=true,fill=2": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_2"
+    },
+    "facing=north,carbon_dioxide=false,fill=3": {
       "model": "biogenic:block/gas_tank_3"
     },
-    "facing=north,fill=4": {
+    "facing=north,carbon_dioxide=true,fill=3": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_3"
+    },
+    "facing=north,carbon_dioxide=false,fill=4": {
       "model": "biogenic:block/gas_tank_4"
     },
-    "facing=north,fill=5": {
+    "facing=north,carbon_dioxide=true,fill=4": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_4"
+    },
+    "facing=north,carbon_dioxide=false,fill=5": {
       "model": "biogenic:block/gas_tank_5"
     },
-    "facing=north,fill=6": {
+    "facing=north,carbon_dioxide=true,fill=5": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_5"
+    },
+    "facing=north,carbon_dioxide=false,fill=6": {
       "model": "biogenic:block/gas_tank_6"
     },
-    "facing=north,fill=7": {
+    "facing=north,carbon_dioxide=true,fill=6": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_6"
+    },
+    "facing=north,carbon_dioxide=false,fill=7": {
       "model": "biogenic:block/gas_tank_7"
     },
-    "facing=north,fill=8": {
+    "facing=north,carbon_dioxide=true,fill=7": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_7"
+    },
+    "facing=north,carbon_dioxide=false,fill=8": {
       "model": "biogenic:block/gas_tank_8"
     },
-    "facing=east,fill=0": {
+    "facing=north,carbon_dioxide=true,fill=8": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_8"
+    },
+    "facing=east,carbon_dioxide=false,fill=0": {
       "model": "biogenic:block/gas_tank_0",
       "y": 90
     },
-    "facing=east,fill=1": {
+    "facing=east,carbon_dioxide=true,fill=0": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_0",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=1": {
       "model": "biogenic:block/gas_tank_1",
       "y": 90
     },
-    "facing=east,fill=2": {
+    "facing=east,carbon_dioxide=true,fill=1": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_1",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=2": {
       "model": "biogenic:block/gas_tank_2",
       "y": 90
     },
-    "facing=east,fill=3": {
+    "facing=east,carbon_dioxide=true,fill=2": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_2",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=3": {
       "model": "biogenic:block/gas_tank_3",
       "y": 90
     },
-    "facing=east,fill=4": {
+    "facing=east,carbon_dioxide=true,fill=3": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_3",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=4": {
       "model": "biogenic:block/gas_tank_4",
       "y": 90
     },
-    "facing=east,fill=5": {
+    "facing=east,carbon_dioxide=true,fill=4": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_4",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=5": {
       "model": "biogenic:block/gas_tank_5",
       "y": 90
     },
-    "facing=east,fill=6": {
+    "facing=east,carbon_dioxide=true,fill=5": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_5",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=6": {
       "model": "biogenic:block/gas_tank_6",
       "y": 90
     },
-    "facing=east,fill=7": {
+    "facing=east,carbon_dioxide=true,fill=6": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_6",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=7": {
       "model": "biogenic:block/gas_tank_7",
       "y": 90
     },
-    "facing=east,fill=8": {
+    "facing=east,carbon_dioxide=true,fill=7": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_7",
+      "y": 90
+    },
+    "facing=east,carbon_dioxide=false,fill=8": {
       "model": "biogenic:block/gas_tank_8",
       "y": 90
     },
-    "facing=south,fill=0": {
+    "facing=east,carbon_dioxide=true,fill=8": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_8",
+      "y": 90
+    },
+    "facing=south,carbon_dioxide=false,fill=0": {
       "model": "biogenic:block/gas_tank_0",
       "y": 180
     },
-    "facing=south,fill=1": {
+    "facing=south,carbon_dioxide=true,fill=0": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_0",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=1": {
       "model": "biogenic:block/gas_tank_1",
       "y": 180
     },
-    "facing=south,fill=2": {
+    "facing=south,carbon_dioxide=true,fill=1": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_1",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=2": {
       "model": "biogenic:block/gas_tank_2",
       "y": 180
     },
-    "facing=south,fill=3": {
+    "facing=south,carbon_dioxide=true,fill=2": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_2",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=3": {
       "model": "biogenic:block/gas_tank_3",
       "y": 180
     },
-    "facing=south,fill=4": {
+    "facing=south,carbon_dioxide=true,fill=3": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_3",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=4": {
       "model": "biogenic:block/gas_tank_4",
       "y": 180
     },
-    "facing=south,fill=5": {
+    "facing=south,carbon_dioxide=true,fill=4": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_4",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=5": {
       "model": "biogenic:block/gas_tank_5",
       "y": 180
     },
-    "facing=south,fill=6": {
+    "facing=south,carbon_dioxide=true,fill=5": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_5",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=6": {
       "model": "biogenic:block/gas_tank_6",
       "y": 180
     },
-    "facing=south,fill=7": {
+    "facing=south,carbon_dioxide=true,fill=6": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_6",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=7": {
       "model": "biogenic:block/gas_tank_7",
       "y": 180
     },
-    "facing=south,fill=8": {
+    "facing=south,carbon_dioxide=true,fill=7": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_7",
+      "y": 180
+    },
+    "facing=south,carbon_dioxide=false,fill=8": {
       "model": "biogenic:block/gas_tank_8",
       "y": 180
     },
-    "facing=west,fill=0": {
+    "facing=south,carbon_dioxide=true,fill=8": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_8",
+      "y": 180
+    },
+    "facing=west,carbon_dioxide=false,fill=0": {
       "model": "biogenic:block/gas_tank_0",
       "y": 270
     },
-    "facing=west,fill=1": {
+    "facing=west,carbon_dioxide=true,fill=0": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_0",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=1": {
       "model": "biogenic:block/gas_tank_1",
       "y": 270
     },
-    "facing=west,fill=2": {
+    "facing=west,carbon_dioxide=true,fill=1": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_1",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=2": {
       "model": "biogenic:block/gas_tank_2",
       "y": 270
     },
-    "facing=west,fill=3": {
+    "facing=west,carbon_dioxide=true,fill=2": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_2",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=3": {
       "model": "biogenic:block/gas_tank_3",
       "y": 270
     },
-    "facing=west,fill=4": {
+    "facing=west,carbon_dioxide=true,fill=3": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_3",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=4": {
       "model": "biogenic:block/gas_tank_4",
       "y": 270
     },
-    "facing=west,fill=5": {
+    "facing=west,carbon_dioxide=true,fill=4": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_4",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=5": {
       "model": "biogenic:block/gas_tank_5",
       "y": 270
     },
-    "facing=west,fill=6": {
+    "facing=west,carbon_dioxide=true,fill=5": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_5",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=6": {
       "model": "biogenic:block/gas_tank_6",
       "y": 270
     },
-    "facing=west,fill=7": {
+    "facing=west,carbon_dioxide=true,fill=6": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_6",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=7": {
       "model": "biogenic:block/gas_tank_7",
       "y": 270
     },
-    "facing=west,fill=8": {
+    "facing=west,carbon_dioxide=true,fill=7": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_7",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=false,fill=8": {
       "model": "biogenic:block/gas_tank_8",
+      "y": 270
+    },
+    "facing=west,carbon_dioxide=true,fill=8": {
+      "model": "biogenic:block/gas_tank_carbon_dioxide_8",
       "y": 270
     }
   }

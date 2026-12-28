@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "ZHZ",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "biogenic:circuit"
+    },
+    "F": {
+      "item": "minecraft:campfire"
+    },
+    "Z": {
+      "item": "biogenic:gear"
+    },
+    "H": {
+      "item": "biogenic:plant_casing"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "biogenic:incinerator_controller",
+    "count": 1
+  }
+}

@@ -87,15 +87,20 @@ public abstract class StorageBlockEntity extends BlockEntity implements InfoSour
         return side != front();
     }
 
+    /** The state that matches the contents. */
+    protected BlockState shown(BlockState state) {
+        return state.setValue(StorageBlock.FILL, share(StorageBlock.MAX_FILL));
+    }
+
     void serverTick() {
         BlockPos target = worldPosition.relative(front());
         if (amount > 0 && level.isLoaded(target)) {
             extract(push(amount, target, front().getOpposite()), false);
         }
         if (level.getGameTime() % SHOW_INTERVAL == 0) {
-            int fill = share(StorageBlock.MAX_FILL);
-            if (getBlockState().getValue(StorageBlock.FILL) != fill) {
-                level.setBlock(worldPosition, getBlockState().setValue(StorageBlock.FILL, fill), Block.UPDATE_CLIENTS);
+            BlockState shown = shown(getBlockState());
+            if (getBlockState() != shown) {
+                level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS);
             }
             if (signal != share(15)) {
                 signal = share(15);

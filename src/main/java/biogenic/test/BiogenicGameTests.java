@@ -562,7 +562,7 @@ public final class BiogenicGameTests {
     public static void everyBlockHasDropRecipeAndName(GameTestHelper helper) {
         var level = helper.getLevel();
         for (var entry : ModItems.ITEMS.getEntries()) {
-            boolean craftable = entry == ModItems.COMPOST || entry == ModItems.SHREDDED_WASTE || level.getRecipeManager().byKey(entry.getId()).isPresent();
+            boolean craftable = entry == ModItems.COMPOST || entry == ModItems.SHREDDED_WASTE || ModItems.SCRAPS.containsValue(entry) || level.getRecipeManager().byKey(entry.getId()).isPresent();
             check(helper, craftable, "no recipe for " + entry.getId());
         }
         for (var entry : ModBlocks.BLOCKS.getEntries()) {

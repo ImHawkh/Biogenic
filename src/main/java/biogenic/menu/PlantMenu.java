@@ -39,6 +39,11 @@ public abstract class PlantMenu extends AbstractContainerMenu {
         }
     }
 
+    /** Slots before the ones of the player. */
+    protected int machineSlots() {
+        return machineSlots;
+    }
+
     /** Puts as much as possible into the plant and shrinks the stack. */
     protected void moveIntoPlant(ItemStack stack) {
     }

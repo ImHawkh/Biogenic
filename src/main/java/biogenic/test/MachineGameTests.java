@@ -9,8 +9,12 @@ import biogenic.registry.ModBlocks;
 import biogenic.registry.ModComponents;
 import biogenic.registry.ModFluids;
 import biogenic.registry.ModItems;
-import biogenic.shredder.ShredderBlock;
-import biogenic.shredder.ShredderBlockEntity;
+import biogenic.machine.MachineBlock;
+import biogenic.machine.MachineBlockEntity;
+import biogenic.machine.Metal;
+import biogenic.machine.MetalBlockEntity;
+import biogenic.machine.MetalValue;
+import biogenic.machine.ShredderBlockEntity;
 import biogenic.storage.BatteryBlockEntity;
 import biogenic.storage.GasTankBlockEntity;
 import biogenic.storage.StorageBlock;
@@ -61,22 +65,32 @@ public final class MachineGameTests {
     private static final String ROOM = "test_room";
     private static final BlockPos POS = new BlockPos(5, 1, 5);
 
-    private static void check(GameTestHelper helper, boolean condition, String message) {
+    static void check(GameTestHelper helper, boolean condition, String message) {
         helper.assertTrue(condition, message);
     }
 
     private static ShredderBlockEntity shredder(GameTestHelper helper, int energy) {
-        helper.setBlock(POS, ModBlocks.SHREDDER.get().defaultBlockState().setValue(ShredderBlock.FACING, Direction.EAST));
-        ShredderBlockEntity shredder = helper.getBlockEntity(POS);
-        shredder.energy().receiveEnergy(energy, false);
-        return shredder;
+        return (ShredderBlockEntity) machine(helper, POS, ModBlocks.SHREDDER.get(), energy);
     }
 
-    private static IItemHandler items(GameTestHelper helper, BlockPos pos, Direction side) {
+    static MachineBlockEntity machine(GameTestHelper helper, BlockPos pos, Block block, int energy) {
+        helper.setBlock(pos, block.defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        MachineBlockEntity machine = helper.getBlockEntity(pos);
+        machine.energy().receiveEnergy(energy, false);
+        return machine;
+    }
+
+    private static ItemStack damaged(Item item, int left) {
+        ItemStack stack = new ItemStack(item);
+        stack.setDamageValue(stack.getMaxDamage() - left);
+        return stack;
+    }
+
+    static IItemHandler items(GameTestHelper helper, BlockPos pos, Direction side) {
         return helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(pos), side);
     }
 
-    private static IFluidHandler gas(GameTestHelper helper, BlockPos pos, Direction side) {
+    static IFluidHandler gas(GameTestHelper helper, BlockPos pos, Direction side) {
         return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), side);
     }
 
@@ -92,11 +106,11 @@ public final class MachineGameTests {
         return count - ItemHandlerHelper.insertItemStacked(items(helper, POS, Direction.WEST), new ItemStack(item, count), false).getCount();
     }
 
-    private static int count(GameTestHelper helper, BlockPos pos, Item item) {
+    static int count(GameTestHelper helper, BlockPos pos, Item item) {
         return helper.<BarrelBlockEntity>getBlockEntity(pos).countItem(item);
     }
 
-    private static String info(BlockEntity source) {
+    static String info(BlockEntity source) {
         List<String> lines = new ArrayList<>();
         ((InfoSource) source).addInfo(line -> lines.add(line.getString()));
         return String.join("; ", lines);
@@ -124,7 +138,7 @@ public final class MachineGameTests {
         ).thenSucceed();
     }
 
-    private static void upgrade(GameTestHelper helper, Player player, Item item) {
+    static void upgrade(GameTestHelper helper, Player player, Item item) {
         ItemStack stack = new ItemStack(item, 2);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos target = helper.absolutePos(POS);
@@ -137,10 +151,10 @@ public final class MachineGameTests {
         ShredderBlockEntity shredder = shredder(helper, 400_000);
         helper.setBlock(POS.east(), Blocks.BARREL);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Item advanced = ModItems.ADVANCED_SHREDDER_UPGRADE.get();
-        Item elite = ModItems.ELITE_SHREDDER_UPGRADE.get();
+        Item advanced = ModItems.ADVANCED_UPGRADE.get();
+        Item elite = ModItems.ELITE_UPGRADE.get();
         upgrade(helper, player, elite);
-        helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.BASIC);
+        helper.assertBlockProperty(POS, MachineBlock.TIER, biogenic.Tier.BASIC);
         check(helper, player.getMainHandItem().getCount() == 2, "an upgrade that does not fit is kept");
         insert(helper, Items.ROTTEN_FLESH, 64);
         // 130 ticks each, with some room for handing the waste over.
@@ -149,14 +163,14 @@ public final class MachineGameTests {
             upgrade(helper, player, advanced);
             upgrade(helper, player, advanced);
             check(helper, player.getMainHandItem().getCount() == 2, "the same upgrade does not fit twice");
-            helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.ADVANCED);
+            helper.assertBlockProperty(POS, MachineBlock.TIER, biogenic.Tier.ADVANCED);
             check(helper, helper.getBlockEntity(POS) == shredder && info(shredder).contains("Speed: 2x"), info(shredder));
         }).thenIdle(130).thenExecute(() -> {
             int made = count(helper, POS.east(), ModItems.SHREDDED_WASTE.get());
             check(helper, made == 9, "advanced makes 6 more, got " + made);
             upgrade(helper, player, elite);
             check(helper, player.getMainHandItem().getCount() == 1, "a built in upgrade is used up");
-            helper.assertBlockProperty(POS, ShredderBlock.TIER, biogenic.Tier.ELITE);
+            helper.assertBlockProperty(POS, MachineBlock.TIER, biogenic.Tier.ELITE);
         }).thenIdle(130).thenExecute(() -> {
             int made = count(helper, POS.east(), ModItems.SHREDDED_WASTE.get());
             check(helper, made == 19, "elite makes 10 more, got " + made);
@@ -169,6 +183,143 @@ public final class MachineGameTests {
             helper.assertItemEntityCountIs(advanced, POS, 3, 1);
             helper.assertItemEntityCountIs(elite, POS, 3, 1);
         }).thenSucceed();
+    }
+
+    // --- Dismantler and recycler ---
+
+    @GameTest(template = ROOM, timeoutTicks = 300)
+    public static void dismantlerGivesEverythingBack(GameTestHelper helper) {
+        MachineBlockEntity machine = machine(helper, POS, ModBlocks.DISMANTLER.get(), 400_000);
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        check(helper, insert(helper, ModItems.SCRAPS.get(Metal.IRON).get(), 1) == 0, "scrap can not be taken apart again");
+        check(helper, insert(helper, Items.DIAMOND_SWORD, 1) == 0 && insert(helper, Items.ROTTEN_FLESH, 1) == 0, "only metal");
+        insert(helper, Items.IRON_CHESTPLATE, 1);
+        insert(helper, Items.GOLDEN_SWORD, 1);
+        // Together 5 ingots, one of them alone is no whole number.
+        int max = new ItemStack(Items.IRON_HELMET).getMaxDamage();
+        machine.items().setStackInSlot(4, damaged(Items.IRON_HELMET, 50));
+        machine.items().setStackInSlot(5, damaged(Items.IRON_HELMET, max - 50));
+        helper.startSequence().thenIdle(175).thenExecute(() -> {
+            int iron = count(helper, POS.east(), ModItems.SCRAPS.get(Metal.IRON).get());
+            // Rounding may keep a thousandth of a nugget inside.
+            check(helper, iron == 12 || iron == 13, "expected 13 iron, got " + iron);
+            check(helper, count(helper, POS.east(), ModItems.SCRAPS.get(Metal.GOLD).get()) == 2, "expected 2 gold");
+            check(helper, count(helper, POS.east(), Items.STICK) == 1, "expected the stick");
+            check(helper, machine.energy().getEnergyStored() == 320_000, "20,000 FE each, left " + machine.energy().getEnergyStored());
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 300)
+    public static void recyclerLosesMetalWithoutTheDismantler(GameTestHelper helper) {
+        MachineBlockEntity machine = machine(helper, POS, ModBlocks.METAL_RECYCLER.get(), 400_000);
+        helper.setBlock(POS.east(), Blocks.BARREL);
+        for (int slot = 0; slot < 4; slot++) {
+            machine.items().setStackInSlot(slot, new ItemStack(Items.IRON_HELMET));
+        }
+        insert(helper, ModItems.SCRAPS.get(Metal.COPPER).get(), 4);
+        helper.startSequence().thenIdle(210).thenExecute(() -> {
+            // 4 helmets are 20 ingots.
+            check(helper, count(helper, POS.east(), Items.IRON_INGOT) == 15, "expected 15, got " + count(helper, POS.east(), Items.IRON_INGOT));
+            check(helper, count(helper, POS.east(), Items.COPPER_INGOT) == 4, "scrap loses nothing");
+            check(helper, machine.energy().getEnergyStored() == 300_000, "scrap needs a quarter, left " + machine.energy().getEnergyStored());
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 300)
+    public static void dismantlerFeedsTheRecycler(GameTestHelper helper) {
+        machine(helper, POS, ModBlocks.DISMANTLER.get(), 400_000);
+        machine(helper, POS.east(), ModBlocks.METAL_RECYCLER.get(), 400_000);
+        helper.setBlock(POS.east(2), Blocks.BARREL);
+        insert(helper, Items.IRON_CHESTPLATE, 1);
+        insert(helper, Items.IRON_SWORD, 1);
+        helper.startSequence().thenIdle(200).thenExecute(() -> {
+            check(helper, count(helper, POS.east(2), Items.IRON_INGOT) == 10, "expected 10, got " + count(helper, POS.east(2), Items.IRON_INGOT));
+            check(helper, items(helper, POS, Direction.UP).getStackInSlot(MachineBlockEntity.INPUTS).is(Items.STICK)
+                    || items(helper, POS, Direction.UP).getStackInSlot(MachineBlockEntity.INPUTS + 1).is(Items.STICK), "the stick waits inside");
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void metalMachineSurvivesSavingAndBreaking(GameTestHelper helper) {
+        MachineBlockEntity machine = machine(helper, POS, ModBlocks.METAL_RECYCLER.get(), 400_000);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        upgrade(helper, player, ModItems.ADVANCED_UPGRADE.get());
+        upgrade(helper, player, ModItems.ELITE_UPGRADE.get());
+        insert(helper, Items.IRON_SHOVEL, 1);
+        insert(helper, Items.IRON_SHOVEL, 1);
+        helper.startSequence().thenIdle(18).thenExecute(() -> {
+            // 75 percent of 9 nuggets.
+            var registries = helper.getLevel().registryAccess();
+            var saved = machine.saveWithoutMetadata(registries);
+            MachineBlockEntity copy = MetalBlockEntity.recycler(BlockPos.ZERO, machine.getBlockState());
+            copy.loadWithComponents(saved, registries);
+            check(helper, copy.saveWithoutMetadata(registries).equals(saved) && saved.getLongArray("Rest")[0] == 6750, "saved data changed: " + saved);
+            helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
+        }).thenIdle(2).thenExecute(() -> {
+            helper.assertItemEntityCountIs(Items.IRON_SHOVEL, POS, 3, 1);
+            helper.assertItemEntityCountIs(Items.IRON_NUGGET, POS, 3, 6);
+            helper.assertItemEntityCountIs(ModBlocks.METAL_RECYCLER.get().asItem(), POS, 3, 1);
+            helper.assertItemEntityCountIs(ModItems.ELITE_UPGRADE.get(), POS, 3, 1);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 200)
+    public static void dismantlerStopsWhenFull(GameTestHelper helper) {
+        MachineBlockEntity machine = machine(helper, POS, ModBlocks.DISMANTLER.get(), 400_000);
+        machine.items().setStackInSlot(MachineBlockEntity.INPUTS, new ItemStack(ModItems.SCRAPS.get(Metal.IRON).get(), 60));
+        machine.items().setStackInSlot(MachineBlockEntity.INPUTS + 1, new ItemStack(Items.STICK, 64));
+        machine.items().setStackInSlot(MachineBlockEntity.INPUTS + 2, new ItemStack(Items.STRING, 64));
+        insert(helper, Items.IRON_CHESTPLATE, 1);
+        helper.startSequence().thenIdle(60).thenExecute(() -> {
+            check(helper, machine.status() == MachineBlockEntity.Status.OUTPUT_FULL, "got " + machine.status());
+            check(helper, machine.items().getStackInSlot(0).is(Items.IRON_CHESTPLATE)
+                    && machine.items().getStackInSlot(MachineBlockEntity.INPUTS).getCount() == 60, "nothing may be lost");
+            machine.items().setStackInSlot(MachineBlockEntity.INPUTS + 2, ItemStack.EMPTY);
+        }).thenIdle(45).thenExecute(() ->
+                check(helper, machine.items().getStackInSlot(MachineBlockEntity.INPUTS).getCount() == 64
+                        && machine.items().getStackInSlot(MachineBlockEntity.INPUTS + 2).getCount() == 4, "the rest starts a new stack")
+        ).thenSucceed();
+    }
+
+    /** Crafting something and taking it apart again must never give more than was put in. */
+    @GameTest(template = ROOM)
+    public static void craftingNeverCreatesMetal(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        var level = helper.getLevel();
+        int checked = 0;
+        for (var holder : level.getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            ItemStack result = holder.value().getResultItem(level.registryAccess());
+            MetalValue value = MetalValue.of(result);
+            if (value == null) {
+                continue;
+            }
+            checked++;
+            int in = holder.value().getIngredients().stream().mapToInt(ingredient -> java.util.Arrays.stream(ingredient.getItems())
+                    .mapToInt(option -> nuggets(option, value.metal())).min().orElse(0)).sum();
+            if (value.nuggets() * result.getCount() > in) {
+                problems.add(holder.id() + " " + in + " -> " + value.nuggets() * result.getCount());
+            }
+            for (var part : value.parts()) {
+                long used = holder.value().getIngredients().stream().filter(ingredient -> ingredient.test(part.stack())).count();
+                if (part.count() * result.getCount() > used) {
+                    problems.add(holder.id() + " gives too many " + part.item());
+                }
+            }
+        }
+        check(helper, checked > 40, "only " + checked + " recipes checked");
+        check(helper, problems.isEmpty(), "recipes that create metal: " + problems);
+        var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Biogenic.id("scrap_metal"));
+        for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack stack = new ItemStack(item);
+            check(helper, stack.is(tag) == (MetalValue.of(stack) != null), "tag and values differ for " + item);
+        }
+        helper.succeed();
+    }
+
+    private static int nuggets(ItemStack stack, Metal metal) {
+        MetalValue value = MetalValue.of(stack);
+        return stack.is(metal.ingot()) ? 9 : metal.nugget() != null && stack.is(metal.nugget()) ? 1
+                : stack.is(Items.IRON_BLOCK) && metal == Metal.IRON ? 81 : value != null && value.metal() == metal ? value.nuggets() : 0;
     }
 
     @GameTest(template = ROOM)
@@ -215,7 +366,7 @@ public final class MachineGameTests {
             check(helper, access.extractItem(ShredderBlockEntity.INPUTS, 9, false).getCount() == 9, "waste can be taken out");
         }).thenIdle(3).thenExecute(() -> {
             check(helper, shredder.status() == ShredderBlockEntity.Status.WORKING, "should go on");
-            helper.assertBlockProperty(POS, ShredderBlock.LIT, true);
+            helper.assertBlockProperty(POS, MachineBlock.LIT, true);
         }).thenSucceed();
     }
 

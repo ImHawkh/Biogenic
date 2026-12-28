@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
-    "front": "biogenic:block/elite_shredder_front_on",
+    "front": "biogenic:block/elite_machine_front_on",
     "side": "biogenic:block/elite_shredder_side",
     "top": "biogenic:block/elite_shredder_top_on",
     "bottom": "biogenic:block/plant_casing"

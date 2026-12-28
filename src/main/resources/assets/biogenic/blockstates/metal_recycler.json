@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,lit=false,tier=basic": {
+      "model": "biogenic:block/metal_recycler"
+    },
+    "facing=north,lit=true,tier=basic": {
+      "model": "biogenic:block/metal_recycler_on"
+    },
+    "facing=north,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler"
+    },
+    "facing=north,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler_on"
+    },
+    "facing=north,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler"
+    },
+    "facing=north,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler_on"
+    },
+    "facing=east,lit=false,tier=basic": {
+      "model": "biogenic:block/metal_recycler",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=basic": {
+      "model": "biogenic:block/metal_recycler_on",
+      "y": 90
+    },
+    "facing=east,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler_on",
+      "y": 90
+    },
+    "facing=east,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler",
+      "y": 90
+    },
+    "facing=east,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler_on",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=basic": {
+      "model": "biogenic:block/metal_recycler",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=basic": {
+      "model": "biogenic:block/metal_recycler_on",
+      "y": 180
+    },
+    "facing=south,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler_on",
+      "y": 180
+    },
+    "facing=south,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler",
+      "y": 180
+    },
+    "facing=south,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler_on",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=basic": {
+      "model": "biogenic:block/metal_recycler",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=basic": {
+      "model": "biogenic:block/metal_recycler_on",
+      "y": 270
+    },
+    "facing=west,lit=false,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=advanced": {
+      "model": "biogenic:block/advanced_metal_recycler_on",
+      "y": 270
+    },
+    "facing=west,lit=false,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler",
+      "y": 270
+    },
+    "facing=west,lit=true,tier=elite": {
+      "model": "biogenic:block/elite_metal_recycler_on",
+      "y": 270
+    }
+  }
+}

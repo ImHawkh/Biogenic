@@ -12,8 +12,8 @@ import biogenic.multiblock.PortBlock;
 import biogenic.multiblock.PortBlockEntity;
 import biogenic.network.PipeBlock;
 import biogenic.network.PipeBlockEntity;
-import biogenic.shredder.ShredderBlock;
-import biogenic.shredder.ShredderBlockEntity;
+import biogenic.machine.MachineBlock;
+import biogenic.machine.MachineBlockEntity;
 import biogenic.storage.StorageBlock;
 import biogenic.storage.StorageBlockEntity;
 import net.minecraft.core.HolderLookup;
@@ -47,7 +47,7 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(ServerSide.INSTANCE, PipeBlockEntity.class);
         registration.registerBlockDataProvider(ServerSide.INSTANCE, ConveyorBlockEntity.class);
         registration.registerBlockDataProvider(ServerSide.INSTANCE, CollectorBlockEntity.class);
-        registration.registerBlockDataProvider(ServerSide.INSTANCE, ShredderBlockEntity.class);
+        registration.registerBlockDataProvider(ServerSide.INSTANCE, MachineBlockEntity.class);
         registration.registerBlockDataProvider(ServerSide.INSTANCE, StorageBlockEntity.class);
     }
 
@@ -58,12 +58,12 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(ClientSide.INSTANCE, PipeBlock.class);
         registration.registerBlockComponent(ClientSide.INSTANCE, BeltBlock.class);
         registration.registerBlockComponent(ClientSide.INSTANCE, CollectorBlock.class);
-        registration.registerBlockComponent(ClientSide.INSTANCE, ShredderBlock.class);
+        registration.registerBlockComponent(ClientSide.INSTANCE, MachineBlock.class);
         registration.registerBlockComponent(ClientSide.INSTANCE, StorageBlock.class);
         registration.registerBlockComponent(BarRemover.INSTANCE, PortBlock.class);
         registration.registerBlockComponent(BarRemover.INSTANCE, PipeBlock.class);
         registration.registerBlockComponent(BarRemover.INSTANCE, BeltBlock.class);
-        registration.registerBlockComponent(BarRemover.INSTANCE, ShredderBlock.class);
+        registration.registerBlockComponent(BarRemover.INSTANCE, MachineBlock.class);
         registration.registerBlockComponent(BarRemover.INSTANCE, StorageBlock.class);
     }
 

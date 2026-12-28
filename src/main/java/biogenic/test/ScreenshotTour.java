@@ -72,7 +72,7 @@ public final class ScreenshotTour {
             com.mojang.logging.LogUtils.getLogger().info("tick {}: {} loops", ticks, biogenic.client.MachineSounds.playing());
         }
         if (ticks > 806 && game.level.getBlockState(SHREDDER).is(ModBlocks.SHREDDER) && !shredderLit
-                && game.level.getBlockState(SHREDDER).getValue(biogenic.shredder.ShredderBlock.LIT)) {
+                && game.level.getBlockState(SHREDDER).getValue(biogenic.machine.MachineBlock.LIT)) {
             shredderLit = true;
             com.mojang.logging.LogUtils.getLogger().info("tick {}: shredder lit", ticks);
         }
@@ -139,7 +139,10 @@ public final class ScreenshotTour {
             case 754 -> com.mojang.logging.LogUtils.getLogger().info("player ride: {} blocks in 10 ticks", game.player.getX() - rideStart);
             case 800 -> com.mojang.logging.LogUtils.getLogger().info("player ride: stopped at x {}", game.player.getX());
             case 802 -> picture(game, "18_player_at_scanner");
-            case 806 -> onServer(game, ScreenshotTour::buildMachines);
+            case 806 -> onServer(game, player -> {
+                buildMachines(player);
+                buildIncinerator(player);
+            });
             case 808 -> onServer(game, player -> look(player, new Vec3(53.5, Y + 1, -1.5), new Vec3(53.5, Y + 0.7, 2.5)));
             case 830 -> picture(game, "19_machines");
             case 832 -> onServer(game, player -> look(player, new Vec3(48.5, Y + 2.5, 0), new Vec3(52.5, Y + 0.5, 2.5)));
@@ -148,12 +151,45 @@ public final class ScreenshotTour {
             case 852 -> onServer(game, player -> use(player, SHREDDER));
             case 870 -> picture(game, "20_shredder_menu");
             case 872 -> TestJeiPlugin.show(0);
-            case 884 -> picture(game, "21_jei_digesting");
-            case 886 -> TestJeiPlugin.show(1);
-            case 898 -> picture(game, "22_jei_shredding");
-            case 900 -> TestJeiPlugin.show(2);
-            case 912 -> picture(game, "23_jei_burning");
-            case 914 -> {
+            case 878 -> picture(game, "21_jei_digesting");
+            case 880 -> TestJeiPlugin.show(1);
+            case 886 -> picture(game, "22_jei_shredding");
+            case 888 -> TestJeiPlugin.show(2);
+            case 894 -> picture(game, "23_jei_burning");
+            case 896 -> TestJeiPlugin.show(3);
+            case 902 -> picture(game, "26_jei_dismantling");
+            case 904 -> TestJeiPlugin.show(4);
+            case 912 -> picture(game, "27_jei_recycling");
+            case 914 -> TestJeiPlugin.show(5);
+            case 922 -> picture(game, "28_jei_incinerating");
+            case 924 -> {
+                game.setScreen(null);
+                onServer(game, player -> {
+                    player.closeContainer();
+                    look(player, new Vec3(66, Y + 3, -6), new Vec3(63.5, Y + 2.5, 1));
+                });
+            }
+            case 950 -> picture(game, "29_incinerator");
+            case 952 -> onServer(game, player -> look(player, new Vec3(62.5, Y + 1, -3), INCINERATOR.offset(2, 1, 0).getCenter()));
+            case 960 -> onServer(game, player -> use(player, INCINERATOR.offset(2, 1, 0)));
+            case 978 -> picture(game, "30_incinerator_menu");
+            case 980 -> onServer(game, player -> {
+                player.closeContainer();
+                look(player, new Vec3(68.5, Y + 0.5, -2.5), new Vec3(68.5, Y + 1, 1.5));
+            });
+            case 1010 -> picture(game, "31_carbon_dioxide_tank");
+            case 1012 -> onServer(game, player -> {
+                buildSides(player.serverLevel());
+                look(player, new Vec3(52, Y + 3.2, -19), new Vec3(54, Y, -14));
+            });
+            case 1050 -> picture(game, "32_sides_found");
+            case 1052 -> onServer(game, player -> look(player, new Vec3(51.5, Y + 2.2, 0), PRESS.getCenter()));
+            case 1068 -> picture(game, "33_diamond_press");
+            case 1070 -> onServer(game, player -> use(player, PRESS));
+            case 1086 -> picture(game, "34_diamond_press_menu");
+            case 1088 -> TestJeiPlugin.show(6);
+            case 1096 -> picture(game, "35_jei_pressing");
+            case 1100 -> {
                 game.setScreen(null);
                 onServer(game, player -> {
                     player.closeContainer();
@@ -162,13 +198,13 @@ public final class ScreenshotTour {
                             "advancement grant @a from biogenic:root");
                 });
             }
-            case 924 -> {
+            case 1110 -> {
                 var advancements = game.player.connection.getAdvancements();
                 game.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(advancements));
                 advancements.setSelectedTab(advancements.get(Biogenic.id("root")), true);
             }
-            case 940 -> picture(game, "24_advancements");
-            case 944 -> game.stop();
+            case 1126 -> picture(game, "24_advancements");
+            case 1130 -> game.stop();
             default -> {
             }
         }
@@ -329,7 +365,7 @@ public final class ScreenshotTour {
     private static void buildMachines(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         set(level, SHREDDER, ModBlocks.SHREDDER.get());
-        var shredder = (biogenic.shredder.ShredderBlockEntity) level.getBlockEntity(SHREDDER);
+        var shredder = (biogenic.machine.ShredderBlockEntity) level.getBlockEntity(SHREDDER);
         shredder.energy().receiveEnergy(400_000, false);
         for (int slot = 0; slot < 3; slot++) {
             shredder.items().setStackInSlot(slot, new ItemStack(slot == 0 ? Items.HAY_BLOCK : slot == 1 ? Items.ROTTEN_FLESH : Items.OAK_LEAVES, 40));
@@ -337,13 +373,75 @@ public final class ScreenshotTour {
         // Faster ones stand on top.
         for (int i = 1; i < 3; i++) {
             set(level, SHREDDER.offset(i, 1, 0), ModBlocks.SHREDDER.get().defaultBlockState()
-                    .setValue(biogenic.shredder.ShredderBlock.TIER, biogenic.Tier.values()[i]));
+                    .setValue(biogenic.machine.MachineBlock.TIER, biogenic.Tier.values()[i]));
         }
+        for (int i = 0; i < 2; i++) {
+            BlockPos pos = SHREDDER.offset(3 + i, 1, 0);
+            set(level, pos, i == 0 ? ModBlocks.DISMANTLER.get() : ModBlocks.METAL_RECYCLER.get());
+            var machine = (biogenic.machine.MachineBlockEntity) level.getBlockEntity(pos);
+            machine.energy().receiveEnergy(400_000, false);
+            machine.items().setStackInSlot(0, new ItemStack(i == 0 ? Items.IRON_BARS : biogenic.registry.ModItems.SCRAPS.get(biogenic.machine.Metal.IRON).get(), 64));
+        }
+        set(level, PRESS, ModBlocks.DIAMOND_PRESS.get());
+        var press = (biogenic.machine.DiamondPressBlockEntity) level.getBlockEntity(PRESS);
+        press.energy().receiveEnergy(400_000, false);
+        press.items().setStackInSlot(0, new ItemStack(Items.COAL, 40));
+        press.gasInput().fill(new net.neoforged.neoforge.fluids.FluidStack(biogenic.registry.ModFluids.CARBON_DIOXIDE.get(), 90_000),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         for (int i = 0; i < 4; i++) {
             Block block = i < 2 ? ModBlocks.GAS_TANK.get() : ModBlocks.BATTERY.get();
             BlockPos pos = new BlockPos(52 + i, Y, 2);
             set(level, pos, block.defaultBlockState().setValue(biogenic.storage.StorageBlock.FACING, i % 2 == 0 ? Direction.NORTH : Direction.SOUTH));
             ((biogenic.storage.StorageBlockEntity) level.getBlockEntity(pos)).insert(i < 2 ? 400_000 : 12_400_000, false);
+        }
+    }
+
+    private static final BlockPos PRESS = SHREDDER.above();
+
+    /** The front starts at the cable, the machine has to find the belt on its own. */
+    private static void buildSides(ServerLevel level) {
+        BlockPos machine = new BlockPos(53, Y, -14);
+        set(level, machine, ModBlocks.SHREDDER.get().defaultBlockState().setValue(biogenic.machine.MachineBlock.FACING, Direction.EAST));
+        for (int i = 1; i < 4; i++) {
+            set(level, machine.west(i), ModBlocks.CONVEYOR_BELT.get().defaultBlockState().setValue(biogenic.conveyor.BeltBlock.FACING, Direction.EAST));
+            set(level, machine.north(i), ModBlocks.CONVEYOR_BELT.get().defaultBlockState().setValue(biogenic.conveyor.BeltBlock.FACING, Direction.NORTH));
+            set(level, machine.east(i), i < 3 ? ModBlocks.POWER_CABLE.get().defaultBlockState()
+                    : ModBlocks.BATTERY.get().defaultBlockState().setValue(biogenic.storage.StorageBlock.FACING, Direction.WEST));
+        }
+        ((biogenic.storage.StorageBlockEntity) level.getBlockEntity(machine.east(3))).insert(5_000_000, false);
+        ((biogenic.machine.MachineBlockEntity) level.getBlockEntity(machine)).items().setStackInSlot(0, new ItemStack(Items.ROTTEN_FLESH, 20));
+    }
+
+    private static final BlockPos INCINERATOR = new BlockPos(60, Y, 0);
+
+    /** Incinerator with a tank for the carbon dioxide and a battery. */
+    private static void buildIncinerator(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        digester(level, INCINERATOR, 5, 6, 2, Tier.BASIC);
+        set(level, INCINERATOR, ModBlocks.ENERGY_PORT.get());
+        set(level, INCINERATOR.offset(2, 1, 0), ModBlocks.INCINERATOR_CONTROLLER.get().defaultBlockState()
+                .setValue(ControllerBlock.FACING, Direction.NORTH));
+        for (int x = 65; x < 68; x++) {
+            set(level, new BlockPos(x, Y + 1, 0), ModBlocks.GAS_PIPE.get());
+        }
+        BlockPos tank = new BlockPos(68, Y + 1, 0);
+        set(level, tank, ModBlocks.GAS_TANK.get().defaultBlockState().setValue(biogenic.storage.StorageBlock.FACING, Direction.EAST));
+        ((biogenic.storage.GasTankBlockEntity) level.getBlockEntity(tank)).handler(Direction.WEST).fill(
+                new net.neoforged.neoforge.fluids.FluidStack(biogenic.registry.ModFluids.CARBON_DIOXIDE.get(), 400_000),
+                net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        INCINERATOR_FILL.set(level);
+    }
+
+    private static final java.util.concurrent.atomic.AtomicReference<ServerLevel> INCINERATOR_FILL = new java.util.concurrent.atomic.AtomicReference<>();
+
+    @SubscribeEvent
+    static void fuel(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        ServerLevel level = INCINERATOR_FILL.get();
+        if (level != null && level.getBlockEntity(INCINERATOR.offset(2, 1, 0)) instanceof biogenic.multiblock.IncineratorBlockEntity plant && plant.isFormed()) {
+            INCINERATOR_FILL.set(null);
+            for (int i = 0; i < 14; i++) {
+                ItemHandlerHelper.insertItemStacked(plant.trash(), new ItemStack(i % 3 == 0 ? Items.OAK_LOG : i % 3 == 1 ? Items.WHITE_WOOL : Items.OAK_PLANKS, 64), false);
+            }
         }
     }
 

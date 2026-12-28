@@ -42,6 +42,8 @@ final class PipeNetwork<T> {
     private int nextEndpoint;
     private final int limit;
     private final FlowMeter meter = new FlowMeter();
+    private long lastBiogas = -100;
+    private long lastCarbonDioxide = -100;
 
     private PipeNetwork(ServerLevel level, int limit) {
         this.level = level;
@@ -105,6 +107,19 @@ final class PipeNetwork<T> {
             network.valid = false;
             network.pipes.forEach(networks::remove);
         }
+    }
+
+    void sawGas(boolean carbonDioxide) {
+        if (carbonDioxide) {
+            lastCarbonDioxide = level.getGameTime();
+        } else {
+            lastBiogas = level.getGameTime();
+        }
+    }
+
+    /** True if this gas passed during the last second. */
+    boolean sees(boolean carbonDioxide) {
+        return level.getGameTime() - (carbonDioxide ? lastCarbonDioxide : lastBiogas) <= 20;
     }
 
     private int limit() {

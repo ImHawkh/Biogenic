@@ -17,6 +17,10 @@ public interface InfoSource {
         return Component.translatable("gui.biogenic.gas", number(amount), number(capacity));
     }
 
+    static Component carbonDioxide(long amount, long capacity) {
+        return Component.translatable("gui.biogenic.carbon_dioxide", number(amount), number(capacity));
+    }
+
     static Component energy(long amount, long capacity) {
         return Component.translatable("gui.biogenic.energy", number(amount), number(capacity));
     }

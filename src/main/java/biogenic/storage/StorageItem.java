@@ -17,22 +17,27 @@ import net.minecraft.world.level.block.Block;
 public class StorageItem extends BlockItem {
     private static final int BAR_WIDTH = 13;
 
-    private final Supplier<DataComponentType<Integer>> component;
-    private final IntSupplier capacity;
-    private final BiFunction<Long, Long, Component> text;
-    private final int color;
+    /** Something that can be inside. */
+    public record Content(Supplier<DataComponentType<Integer>> component, BiFunction<Long, Long, Component> text, int color) {
+    }
 
-    public StorageItem(Block block, Supplier<DataComponentType<Integer>> component, IntSupplier capacity,
-                       BiFunction<Long, Long, Component> text, int color, Properties properties) {
+    private final IntSupplier capacity;
+    private final List<Content> contents;
+
+    /** The first content is shown while the storage is empty. */
+    public StorageItem(Block block, IntSupplier capacity, Properties properties, Content... contents) {
         super(block, properties);
-        this.component = component;
         this.capacity = capacity;
-        this.text = text;
-        this.color = color;
+        this.contents = List.of(contents);
+    }
+
+    private Content content(ItemStack stack) {
+        return contents.stream().filter(content -> stack.getOrDefault(content.component().get(), 0) > 0).findFirst()
+                .orElse(contents.getFirst());
     }
 
     private int amount(ItemStack stack) {
-        return stack.getOrDefault(component.get(), 0);
+        return stack.getOrDefault(content(stack).component().get(), 0);
     }
 
     @Override
@@ -40,7 +45,7 @@ public class StorageItem extends BlockItem {
         super.appendHoverText(stack, context, lines, flag);
         // The capacity is only known inside of a world.
         if (Config.SPEC.isLoaded()) {
-            lines.add(text.apply((long) amount(stack), (long) capacity.getAsInt()).copy().withStyle(ChatFormatting.GRAY));
+            lines.add(content(stack).text().apply((long) amount(stack), (long) capacity.getAsInt()).copy().withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -56,6 +61,6 @@ public class StorageItem extends BlockItem {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return color;
+        return content(stack).color();
     }
 }

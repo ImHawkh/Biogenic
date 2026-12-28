@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "biogenic:block/machine_front_on",
+    "side": "biogenic:block/dismantler_side",
+    "top": "biogenic:block/dismantler_top_on",
+    "bottom": "biogenic:block/plant_casing"
+  }
+}

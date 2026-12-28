@@ -20,6 +20,7 @@ public final class ModComponents {
 
     /** Contents of a packed up gas tank in mB. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GAS = amount("gas");
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CARBON_DIOXIDE = amount("carbon_dioxide");
     /** Contents of a packed up battery in FE. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ENERGY = amount("energy");
 

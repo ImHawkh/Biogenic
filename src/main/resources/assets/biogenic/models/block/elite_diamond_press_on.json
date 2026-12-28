@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "biogenic:block/elite_machine_front_on",
+    "side": "biogenic:block/elite_diamond_press_side",
+    "top": "biogenic:block/elite_diamond_press_top_on",
+    "bottom": "biogenic:block/plant_casing"
+  }
+}

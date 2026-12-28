@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -223,6 +224,20 @@ public abstract class ControllerBlockEntity extends BlockEntity implements MenuP
             CompoundTag tag = new CompoundTag();
             tag.put("Problem", NbtUtils.writeBlockPos(problem.pos()));
             player.connection.send(ClientboundBlockEntityDataPacket.create(this, (be, registries) -> tag));
+        }
+    }
+
+    protected void pushEnergy(EnergyBuffer energy) {
+        for (PortSide side : portSides(Transport.ENERGY)) {
+            if (energy.getEnergyStored() == 0) {
+                break;
+            }
+            IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, side.pos(), side.side());
+            if (target != null && target.canReceive()) {
+                int moved = target.receiveEnergy(Math.min(energy.getEnergyStored(), side.port().left()), false);
+                energy.extractEnergy(moved, false);
+                side.port().use(moved);
+            }
         }
     }
 

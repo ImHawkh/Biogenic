@@ -32,7 +32,7 @@ for (const size of SIZES) {
 }
 
 const FACINGS = { north: 0, east: 90, south: 180, west: 270 };
-for (const name of ["digester_controller", "power_plant_controller"]) {
+for (const name of ["digester_controller", "power_plant_controller", "incinerator_controller"]) {
   const variants = {};
   for (const lit of ["", "_on"]) {
     cube(name + lit, { front: id("block/" + name + lit), side: casing, top: casing }, "orientable");
@@ -101,17 +101,24 @@ blockItem("waste_collector");
 const facingStates = (name, extra) => asset("blockstates/" + name, { variants: Object.fromEntries(Object.entries(FACINGS).flatMap(([facing, y]) =>
   Object.entries(extra).map(([state, model]) => ["facing=" + facing + "," + state, { model: id("block/" + model), ...(y && { y }) }]))) });
 const TIERS = { basic: "", advanced: "advanced_", elite: "elite_" };
-const shredderStates = {};
-for (const [tier, size] of Object.entries(TIERS)) for (const on of ["", "_on"]) {
-  cube(size + "shredder" + on, { front: id("block/" + size + "shredder_front" + on), side: id("block/" + size + "shredder_side"), top: id("block/" + size + "shredder_top" + on), bottom: casing }, "orientable_with_bottom");
-  shredderStates["lit=" + (on !== "") + ",tier=" + tier] = size + "shredder" + on;
+const MACHINES = ["shredder", "dismantler", "metal_recycler", "diamond_press"];
+for (const name of MACHINES) {
+  const states = {};
+  for (const [tier, size] of Object.entries(TIERS)) for (const on of ["", "_on"]) {
+    cube(size + name + on, { front: id("block/" + size + "machine_front" + on), side: id("block/" + size + name + "_side"), top: id("block/" + size + name + "_top" + on), bottom: casing }, "orientable_with_bottom");
+    states["lit=" + (on !== "") + ",tier=" + tier] = size + name + on;
+  }
+  facingStates(name, states);
+  blockItem(name);
 }
-facingStates("shredder", shredderStates);
-blockItem("shredder");
 for (const name of ["gas_tank", "battery"]) {
-  const fills = [...Array(9).keys()];
-  for (const fill of fills) cube(name + "_" + fill, { front: id("block/" + name + "_front"), side: id("block/" + name + "_side_" + fill), top: id("block/" + name + "_top") }, "orientable");
-  facingStates(name, Object.fromEntries(fills.map(fill => ["fill=" + fill, name + "_" + fill])));
+  const states = {};
+  for (let fill = 0; fill <= 8; fill++) for (const [state, look] of name === "battery" ? [["", ""]] : [["carbon_dioxide=false,", ""], ["carbon_dioxide=true,", "_carbon_dioxide"]]) {
+    const model = name + look + "_" + fill;
+    cube(model, { front: id("block/" + name + "_front"), side: id("block/" + name + "_side" + look + "_" + fill), top: id("block/" + name + "_top") }, "orientable");
+    states[state + "fill=" + fill] = model;
+  }
+  facingStates(name, states);
   blockItem(name, name + "_0");
 }
 
@@ -128,7 +135,7 @@ for (const [tier, size] of SIZES.entries()) for (const name of [size + "gas_pipe
   const turns = { north: {}, east: { y: 90 }, south: { y: 180 }, west: { y: 270 }, up: { x: 270 }, down: { x: 90 } };
   asset("blockstates/" + name, { multipart: [{ apply: { model: id(`block/${name}_core`) } }, ...Object.entries(turns).map(([side, turn]) => ({ when: { [side]: "true" }, apply: { model: id(`block/${name}_arm`), ...turn } }))] });
 }
-for (const name of ["gear", "circuit", "motor", "compost", "shredded_waste", "advanced_shredder_upgrade", "elite_shredder_upgrade"]) asset("models/item/" + name, { parent: "minecraft:item/generated", textures: { layer0: id("item/" + name) } });
+for (const name of ["gear", "circuit", "motor", "compost", "shredded_waste", "advanced_upgrade", "elite_upgrade", "iron_scrap", "gold_scrap", "copper_scrap"]) asset("models/item/" + name, { parent: "minecraft:item/generated", textures: { layer0: id("item/" + name) } });
 asset("models/item/wrench", { parent: "minecraft:item/handheld", textures: { layer0: id("item/wrench") } });
 
 // --- Recipes ---
@@ -136,7 +143,7 @@ const KEYS = {
   I: { tag: "c:ingots/iron" }, C: { tag: "c:ingots/copper" }, G: { tag: "c:ingots/gold" }, D: { tag: "c:gems/diamond" }, R: { tag: "c:dusts/redstone" },
   L: { item: "minecraft:glass" }, Z: { item: id("gear") }, S: { item: id("circuit") }, M: { item: id("motor") },
   H: { item: id("plant_casing") }, K: { item: "minecraft:composter" }, O: { item: "minecraft:furnace" },
-  T: { item: "minecraft:hopper" }, P: { item: id("gas_pipe") }, W: { item: id("power_cable") }, B: { item: id("conveyor_belt") }, E: { item: "minecraft:dried_kelp" }, X: { tag: "c:storage_blocks/redstone" } };
+  F: { item: "minecraft:campfire" }, T: { item: "minecraft:hopper" }, P: { item: id("gas_pipe") }, W: { item: id("power_cable") }, B: { item: id("conveyor_belt") }, E: { item: "minecraft:dried_kelp" }, V: { item: "minecraft:piston" }, X: { tag: "c:storage_blocks/redstone" } };
 const unlock = (name, item) => data("advancement/recipes/" + name, {
   parent: "minecraft:recipes/root",
   criteria: { has_item: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: item.tag ? "#" + item.tag : item.item }] } }, has_recipe: { trigger: "minecraft:recipe_unlocked", conditions: { recipe: id(name) } } },
@@ -165,6 +172,7 @@ shaped("plant_casing", 4, ["ICI", "C C", "ICI"], "C");
 shapeless("plant_glass", 1, "HL", "H");
 shaped("digester_controller", 1, ["SKS", "ZHZ", "III"], "H");
 shaped("power_plant_controller", 1, ["SOS", "ZHZ", "III"], "H");
+shaped("incinerator_controller", 1, ["SFS", "ZHZ", "III"], "H");
 shaped("flywheel", 1, ["ZIZ", "IMI", "ZIZ"], "M");
 shapeless("item_port", 1, "HT", "H");
 shapeless("gas_port", 1, "HPP", "H");
@@ -178,20 +186,23 @@ shaped("conveyor_belt", 8, ["EEE", "ZRZ"], "Z");
 shaped("waste_scanner", 1, ["ILI", "SBS", "I I"], "B");
 shaped("waste_collector", 1, [" T ", "SHM"], "M");
 shaped("shredder", 1, ["ZSZ", "IHI", "ZMZ"], "M");
-shaped("advanced_shredder_upgrade", 1, ["GSG", " M ", "GSG"], "M");
-shaped("elite_shredder_upgrade", 1, ["DSD", " M ", "DSD"], "M");
+shaped("dismantler", 1, ["ISI", "MHM", "ZIZ"], "M");
+shaped("metal_recycler", 1, ["SOS", "IHI", "ZMZ"], "M");
+shaped("diamond_press", 1, ["SMS", "VHV", "ZIZ"], "M");
+shaped("advanced_upgrade", 1, ["GSG", " M ", "GSG"], "M");
+shaped("elite_upgrade", 1, ["DSD", " M ", "DSD"], "M");
 shaped("gas_tank", 1, ["HLH", "L L", "HLH"], "H");
 shaped("battery", 1, ["CSC", "XHX", "CSC"], "H");
 
 // --- Loot and tags ---
-const blocks = ["plant_casing", "plant_glass", "digester_controller", "power_plant_controller", "flywheel", "conveyor_belt", "waste_scanner", "waste_collector", "shredder", "gas_tank", "battery", ...SIZES.flatMap(size => ["item_port", "gas_port", "energy_port", "gas_pipe", "power_cable"].map(name => size + name))];
+const blocks = ["plant_casing", "plant_glass", "digester_controller", "power_plant_controller", "incinerator_controller", "flywheel", "conveyor_belt", "waste_scanner", "waste_collector", ...MACHINES, "gas_tank", "battery", ...SIZES.flatMap(size => ["item_port", "gas_port", "energy_port", "gas_pipe", "power_cable"].map(name => size + name))];
 /** Storages keep their contents when they are broken. */
-const KEPT = { gas_tank: "gas", battery: "energy" };
-for (const name of blocks) data("loot_table/blocks/" + name, { type: "minecraft:block", pools: [{ rolls: 1, entries: [{ type: "minecraft:item", name: id(name), ...(KEPT[name] && { functions: [{ function: "minecraft:copy_components", source: "block_entity", include: [id(KEPT[name])] }] }) }], conditions: [{ condition: "minecraft:survives_explosion" }] }] });
+const KEPT = { gas_tank: ["gas", "carbon_dioxide"], battery: ["energy"] };
+for (const name of blocks) data("loot_table/blocks/" + name, { type: "minecraft:block", pools: [{ rolls: 1, entries: [{ type: "minecraft:item", name: id(name), ...(KEPT[name] && { functions: [{ function: "minecraft:copy_components", source: "block_entity", include: KEPT[name].map(id) }] }) }], conditions: [{ condition: "minecraft:survives_explosion" }] }] });
 /** Built in upgrades come back out. */
-const drop = (name, ...tiers) => ({ rolls: 1, entries: [{ type: "minecraft:item", name: id(name) }], conditions: [{ condition: "minecraft:survives_explosion" },
-  ...(tiers.length ? [{ condition: "minecraft:any_of", terms: tiers.map(tier => ({ condition: "minecraft:block_state_property", block: id("shredder"), properties: { tier } })) }] : [])] });
-data("loot_table/blocks/shredder", { type: "minecraft:block", pools: [drop("shredder"), drop("advanced_shredder_upgrade", "advanced", "elite"), drop("elite_shredder_upgrade", "elite")] });
+const drop = (machine, name, ...tiers) => ({ rolls: 1, entries: [{ type: "minecraft:item", name: id(name) }], conditions: [{ condition: "minecraft:survives_explosion" },
+  ...(tiers.length ? [{ condition: "minecraft:any_of", terms: tiers.map(tier => ({ condition: "minecraft:block_state_property", block: id(machine), properties: { tier } })) }] : [])] });
+for (const name of MACHINES) data("loot_table/blocks/" + name, { type: "minecraft:block", pools: [drop(name, name), drop(name, "advanced_upgrade", "advanced", "elite"), drop(name, "elite_upgrade", "elite")] });
 write("data/minecraft/tags/block/mineable/pickaxe.json", { values: blocks.map(id) });
 write("data/c/tags/item/tools/wrench.json", { values: [id("wrench")] });
 write("data/c/tags/item/gears.json", { values: [id("gear")] });
@@ -204,6 +215,25 @@ const values = {
   3000: ["minecraft:bread"], 4200: [id("shredded_waste")], 4500: ["minecraft:dried_kelp_block"], 9000: ["minecraft:hay_block"], 300: ["minecraft:cookie"] };
 data("data_maps/item/gas_value", { values: Object.fromEntries(Object.entries(values).flatMap(([biogas, items]) => items.map(item => [item, { biogas: Number(biogas) }]))) });
 
+// --- Energy per item in the incinerator in FE. Coal is left out on purpose. ---
+const fuels = { 20000: ["#minecraft:logs", "#c:leathers"], 10000: ["#minecraft:wool"], 5000: ["#minecraft:planks"], 2500: ["#c:rods/wooden"] };
+data("data_maps/item/fuel_value", { values: Object.fromEntries(Object.entries(fuels).flatMap(([energy, items]) => items.map(item => [item, { energy: Number(energy) }]))) });
+
+// --- Metal per item in nuggets, never more than the recipe needs. Chainmail and horse armor have no recipe. ---
+const GEAR = { helmet: [45], chestplate: [72], leggings: [63], boots: [36], sword: [18, "stick"], pickaxe: [27, "2 stick"], axe: [27, "2 stick"], shovel: [9, "2 stick"], hoe: [18, "2 stick"], horse_armor: [36] };
+const gearOf = (prefix, share = 1, names = Object.keys(GEAR)) => Object.fromEntries(names.map(name => [prefix + "_" + name, [Math.floor(GEAR[name][0] * share), ...GEAR[name].slice(1)]]));
+const METALS = {
+  iron: { ...gearOf("iron"), ...gearOf("chainmail", 0.5, ["helmet", "chestplate", "leggings", "boots"]), shears: [18], bucket: [27], shield: [9, "6 oak_planks"], flint_and_steel: [9, "flint"],
+    iron_door: [18], iron_trapdoor: [36], iron_bars: [3], chain: [11], lantern: [8, "torch"], soul_lantern: [8, "soul_torch"], minecart: [45], hopper: [45, "chest"], cauldron: [63], compass: [36, "redstone"],
+    crossbow: [13, "3 stick", "2 string"], tripwire_hook: [4], heavy_weighted_pressure_plate: [18], smithing_table: [18, "4 oak_planks"], anvil: [279], chipped_anvil: [186], damaged_anvil: [93], rail: [3], detector_rail: [9] },
+  gold: { ...gearOf("golden"), clock: [36, "redstone"], light_weighted_pressure_plate: [18], powered_rail: [9] },
+  copper: { lightning_rod: [27], spyglass: [18, "amethyst_shard"], brush: [9, "stick", "feather"] } };
+const part = text => { const [count, item] = text.includes(" ") ? text.split(" ") : [1, text]; return { item: "minecraft:" + item, count: Number(count) }; };
+data("data_maps/item/metal_value", { values: Object.fromEntries(Object.entries(METALS).flatMap(([metal, items]) => Object.entries(items).map(([item, [nuggets, ...parts]]) =>
+  ["minecraft:" + item, { metal, nuggets, ...(parts.length && { parts: parts.map(part) }) }]))) });
+// One filter for the scanner that catches everything the dismantler takes.
+data("tags/item/scrap_metal", { values: Object.values(METALS).flatMap(items => Object.keys(items).map(item => "minecraft:" + item)) });
+
 // --- Sounds, all taken from the game ---
 const sound = (event, volume, pitch, subtitle) => ({ subtitle: "subtitles.biogenic." + subtitle, sounds: [{ name: "minecraft:" + event, type: "event", volume, pitch }] });
 /** Uses a sound file directly. The game does not play anything below half the pitch. */
@@ -211,8 +241,12 @@ const soundFiles = (names, volume, subtitle, blocks = 16) => ({ ...(subtitle && 
 asset("sounds", {
   "block.digester.rot": sound("block.composter.fill", 0.35, 0.6, "digester"),
   "block.power_plant.burn": soundFiles(["block/blastfurnace/blastfurnace1"], 1, "power_plant"),
+  "block.incinerator.burn": soundFiles(["block/campfire/crackle1"], 0.6, "incinerator", 8),
   "block.plant.complete": sound("block.beacon.power_select", 0.5, 1.2, "plant_complete"),
   "block.shredder.shred": soundFiles(["minecart/base"], 0.12, "shredder", 8),
+  "block.dismantler.dismantle": soundFiles(["minecart/base"], 0.1, "dismantler", 8),
+  "block.metal_recycler.melt": soundFiles(["block/blastfurnace/blastfurnace2"], 0.5, "metal_recycler", 8),
+  "block.diamond_press.press": soundFiles(["minecart/base"], 0.1, "diamond_press", 8),
   "block.waste_collector.collect": sound("entity.item.pickup", 0.15, 0.7, "waste_collector") });
 
 // --- Advancements ---
@@ -230,43 +264,49 @@ advancement("digester", "root", "digester_controller", "Smells Like Progress", "
 advancement("compost", "digester", "compost", "Black Gold", "Get Compost out of a digester", has("compost"));
 advancement("biggest_digester", "digester", "plant_glass", "Think Big", "Complete a digester of the biggest size", did("biggest_digester_complete"), "challenge");
 advancement("power_plant", "digester", "power_plant_controller", "Powered by Leftovers", "Complete a Gas Power Plant", did("power_plant_complete"));
+advancement("incinerator", "power_plant", "incinerator_controller", "Up in Smoke", "Complete an Incinerator", did("incinerator_complete"));
+advancement("diamond_press", "incinerator", "diamond_press", "Under Pressure", "Craft a Diamond Press", has("diamond_press"));
 advancement("storage", "power_plant", "battery", "For a Rainy Day", "Craft a Gas Tank or a Battery", has("gas_tank", "battery"));
 advancement("shredder", "power_plant", "shredder", "Into Small Pieces", "Get Shredded Waste", has("shredded_waste"));
+advancement("dismantler", "power_plant", "dismantler", "Some Disassembly Required", "Get Scrap out of a Dismantler", has("iron_scrap", "gold_scrap", "copper_scrap"));
 advancement("conveyor", "root", "conveyor_belt", "On a Roll", "Craft a Conveyor Belt", has("conveyor_belt"));
 advancement("scanner", "conveyor", "waste_scanner", "Know Your Trash", "Craft a Waste Scanner", has("waste_scanner"));
 advancement("collector", "conveyor", "waste_collector", "Clean Sweep", "Craft a Waste Collector", has("waste_collector"));
 
 asset("lang/en_us", {
   ...TEXTS,
-  "subtitles.biogenic.digester": "Digester rots", "subtitles.biogenic.power_plant": "Power plant burns", "subtitles.biogenic.plant_complete": "Plant completes",
-  "subtitles.biogenic.shredder": "Shredder grinds", "subtitles.biogenic.waste_collector": "Collector picks up items",
+  "subtitles.biogenic.digester": "Digester rots", "subtitles.biogenic.power_plant": "Power plant burns", "subtitles.biogenic.incinerator": "Incinerator crackles", "subtitles.biogenic.plant_complete": "Plant completes",
+  "subtitles.biogenic.shredder": "Shredder grinds", "subtitles.biogenic.dismantler": "Dismantler rattles", "subtitles.biogenic.metal_recycler": "Metal Recycler melts", "subtitles.biogenic.diamond_press": "Diamond Press hums", "subtitles.biogenic.waste_collector": "Collector picks up items",
   "block.biogenic.shredder": "Shredder", "block.biogenic.gas_tank": "Gas Tank", "block.biogenic.battery": "Battery", "item.biogenic.shredded_waste": "Shredded Waste",
-  "item.biogenic.advanced_shredder_upgrade": "Advanced Shredder Upgrade", "item.biogenic.elite_shredder_upgrade": "Elite Shredder Upgrade",
-  "message.biogenic.advanced_first": "Needs the Advanced Shredder Upgrade first", "info.biogenic.speed": "Speed: %sx",
-  "gui.biogenic.shredder.idle": "No trash", "gui.biogenic.shredder.working": "Working", "gui.biogenic.shredder.no_energy": "Needs energy",
-  "gui.biogenic.shredder.output_full": "Output full", "gui.biogenic.shredder.stopped": "Stopped by redstone",
-  "jei.biogenic.digesting": "Digesting", "jei.biogenic.shredding": "Shredding", "jei.biogenic.burning": "Burning Biogas", "jei.biogenic.energy": "%s FE",
+  "item.biogenic.advanced_upgrade": "Advanced Machine Upgrade", "item.biogenic.elite_upgrade": "Elite Machine Upgrade",
+  "block.biogenic.dismantler": "Dismantler", "block.biogenic.metal_recycler": "Metal Recycler", "block.biogenic.diamond_press": "Diamond Press", "tag.item.biogenic.scrap_metal": "Scrap Metal",
+  "item.biogenic.iron_scrap": "Iron Scrap", "item.biogenic.gold_scrap": "Gold Scrap", "item.biogenic.copper_scrap": "Copper Scrap",
+  "message.biogenic.advanced_first": "Needs the Advanced Machine Upgrade first", "info.biogenic.speed": "Speed: %sx",
+  "gui.biogenic.machine.idle": "Empty", "gui.biogenic.machine.working": "Working", "gui.biogenic.machine.no_energy": "Needs energy",
+  "gui.biogenic.machine.output_full": "Output full", "gui.biogenic.machine.stopped": "Stopped by redstone",
+  "gui.biogenic.machine.no_gas": "Needs gas", "gui.biogenic.machine.needs_coal": "Needs more coal",
+  "jei.biogenic.digesting": "Digesting", "jei.biogenic.shredding": "Shredding", "jei.biogenic.dismantling": "Dismantling", "jei.biogenic.recycling": "Metal Recycling", "jei.biogenic.burning": "Burning Biogas", "jei.biogenic.incinerating": "Incinerating", "jei.biogenic.pressing": "Pressing Diamonds", "jei.biogenic.energy": "%s FE",
   "itemGroup.biogenic": "Biogenic",
   "block.biogenic.plant_casing": "Plant Casing", "block.biogenic.plant_glass": "Plant Glass",
-  "block.biogenic.digester_controller": "Digester Controller", "block.biogenic.power_plant_controller": "Power Plant Controller",
+  "block.biogenic.digester_controller": "Digester Controller", "block.biogenic.power_plant_controller": "Power Plant Controller", "block.biogenic.incinerator_controller": "Incinerator Controller",
   ...Object.fromEntries(["Advanced", "Elite"].flatMap(size => ["Item Port", "Gas Port", "Energy Port", "Gas Pipe", "Power Cable"].map(name =>
     [`block.biogenic.${size} ${name}`.toLowerCase().replaceAll(" ", "_"), `${size} ${name}`]))),
   "info.biogenic.flow": "Flow: %s / %s", "info.biogenic.producing": "Producing %s (%s)", "info.biogenic.producing_max": "Producing %s of %s", "info.biogenic.batches": "Batches: %s / %s",
-  "info.biogenic.trash": "Trash: %s / %s", "info.biogenic.compost": "Compost: %s / %s", "info.biogenic.item": "  %s x %s",
+  "info.biogenic.trash": "Trash: %s / %s", "info.biogenic.fuel": "Fuel: %s / %s", "info.biogenic.coal": "Coal: %s / %s", "info.biogenic.compost": "Compost: %s / %s", "info.biogenic.item": "  %s x %s",
   "info.biogenic.input": "Input", "info.biogenic.output": "Output", "info.biogenic.no_plant": "Not part of a complete plant",
-  "info.biogenic.empty": "Empty", "info.biogenic.contains_gas": "Contains Biogas", "info.biogenic.contains_energy": "Contains Energy",
+  "info.biogenic.empty": "Empty", "info.biogenic.contains_gas": "Contains Biogas", "info.biogenic.contains_carbon_dioxide": "Contains Carbon Dioxide", "info.biogenic.contains_energy": "Contains Energy",
   "config.jade.plugin_biogenic.info": "Plant and pipe details",
   "gui.biogenic.items_per_second": "%s items/s",
   "block.biogenic.flywheel": "Flywheel", "block.biogenic.item_port": "Basic Item Port", "block.biogenic.gas_port": "Basic Gas Port",
   "block.biogenic.energy_port": "Basic Energy Port", "block.biogenic.gas_pipe": "Basic Gas Pipe", "block.biogenic.power_cable": "Basic Power Cable",
   "item.biogenic.wrench": "Wrench", "item.biogenic.gear": "Gear", "item.biogenic.circuit": "Circuit", "item.biogenic.motor": "Motor", "item.biogenic.compost": "Compost",
-  "fluid_type.biogenic.biogas": "Biogas",
-  "container.biogenic.digester": "Biogas Digester", "container.biogenic.power_plant": "Gas Power Plant",
-  "gui.biogenic.gas": "Biogas: %s / %s mB", "gui.biogenic.energy": "Energy: %s / %s FE",
+  "fluid_type.biogenic.biogas": "Biogas", "fluid_type.biogenic.carbon_dioxide": "Carbon Dioxide",
+  "container.biogenic.digester": "Biogas Digester", "container.biogenic.incinerator": "Incinerator", "container.biogenic.power_plant": "Gas Power Plant",
+  "gui.biogenic.gas": "Biogas: %s / %s mB", "gui.biogenic.carbon_dioxide": "Carbon Dioxide: %s / %s mB", "gui.biogenic.energy": "Energy: %s / %s FE",
   "gui.biogenic.gas_per_second": "%s mB/s", "gui.biogenic.energy_per_tick": "%s FE/t",
-  "gui.biogenic.status.idle": "No trash", "gui.biogenic.status.needs_more": "Needs more trash",
+  "gui.biogenic.status.idle": "No trash", "gui.biogenic.status.no_fuel": "No fuel", "gui.biogenic.status.energy_full": "Energy full", "gui.biogenic.status.needs_more": "Needs more trash",
   "gui.biogenic.destroy_gas": "Destroy excess gas: %s", "gui.biogenic.destroy_compost": "Destroy excess compost: %s",
-  "block.biogenic.digester_controller.size": "3x3x3 to 7x7x10", "block.biogenic.power_plant_controller.size": "3x2x2 to 7x7x5", "gui.biogenic.status.gas_full": "Gas tank full", "gui.biogenic.status.compost_full": "Compost full",
+  "block.biogenic.digester_controller.size": "3x3x3 to 7x7x10", "block.biogenic.incinerator_controller.size": "3x3x3 to 7x7x10", "block.biogenic.power_plant_controller.size": "3x2x2 to 7x7x5", "gui.biogenic.status.gas_full": "Gas tank full", "gui.biogenic.status.compost_full": "Compost full",
   "block.biogenic.conveyor_belt": "Conveyor Belt", "block.biogenic.waste_scanner": "Waste Scanner", "block.biogenic.waste_collector": "Waste Collector",
   "gui.biogenic.side.back": "Back", "gui.biogenic.side.left": "Left", "gui.biogenic.side.front": "Forward", "gui.biogenic.side.right": "Right",
   "gui.biogenic.scanner.waste": "Waste Plant", "gui.biogenic.scanner.custom": "Custom", "gui.biogenic.scanner.rest": "Rest: %s", "gui.biogenic.scanner.overflow": "Overflow: %s",

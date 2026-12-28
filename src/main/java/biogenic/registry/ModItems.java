@@ -5,9 +5,11 @@ import biogenic.Config;
 import biogenic.InfoSource;
 import biogenic.Tier;
 import biogenic.item.CompostItem;
-import biogenic.item.ShredderUpgradeItem;
+import biogenic.item.UpgradeItem;
 import biogenic.item.WrenchItem;
+import biogenic.machine.Metal;
 import biogenic.storage.StorageItem;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -27,7 +29,7 @@ public final class ModItems {
     static {
         ModBlocks.renameTiers(ITEMS);
         for (DeferredBlock<?> block : List.of(ModBlocks.DIGESTER_CONTROLLER, ModBlocks.POWER_PLANT_CONTROLLER,
-                ModBlocks.FLYWHEEL, ModBlocks.PLANT_CASING, ModBlocks.PLANT_GLASS)) {
+                ModBlocks.INCINERATOR_CONTROLLER, ModBlocks.FLYWHEEL, ModBlocks.PLANT_CASING, ModBlocks.PLANT_GLASS)) {
             ITEMS.registerSimpleBlockItem(block);
         }
         for (Map<Tier, ? extends DeferredBlock<?>> family : List.of(ModBlocks.ITEM_PORTS, ModBlocks.GAS_PORTS,
@@ -35,13 +37,14 @@ public final class ModItems {
             family.values().forEach(ITEMS::registerSimpleBlockItem);
         }
         for (DeferredBlock<?> block : List.of(ModBlocks.CONVEYOR_BELT, ModBlocks.WASTE_SCANNER,
-                ModBlocks.WASTE_COLLECTOR, ModBlocks.SHREDDER)) {
+                ModBlocks.WASTE_COLLECTOR, ModBlocks.SHREDDER, ModBlocks.DISMANTLER, ModBlocks.METAL_RECYCLER, ModBlocks.DIAMOND_PRESS)) {
             ITEMS.registerSimpleBlockItem(block);
         }
-        ITEMS.registerItem("gas_tank", properties -> new StorageItem(ModBlocks.GAS_TANK.get(), ModComponents.GAS,
-                Config.TANK_CAPACITY::get, InfoSource::gas, 0x86CF35, properties));
-        ITEMS.registerItem("battery", properties -> new StorageItem(ModBlocks.BATTERY.get(), ModComponents.ENERGY,
-                Config.BATTERY_CAPACITY::get, InfoSource::energy, 0xD8382A, properties));
+        ITEMS.registerItem("gas_tank", properties -> new StorageItem(ModBlocks.GAS_TANK.get(), Config.TANK_CAPACITY::get,
+                properties, new StorageItem.Content(ModComponents.GAS, InfoSource::gas, 0x86CF35),
+                new StorageItem.Content(ModComponents.CARBON_DIOXIDE, InfoSource::carbonDioxide, 0x9FB4C4)));
+        ITEMS.registerItem("battery", properties -> new StorageItem(ModBlocks.BATTERY.get(), Config.BATTERY_CAPACITY::get,
+                properties, new StorageItem.Content(ModComponents.ENERGY, InfoSource::energy, 0xD8382A)));
     }
 
     public static final DeferredItem<WrenchItem> WRENCH =
@@ -51,12 +54,22 @@ public final class ModItems {
     public static final DeferredItem<Item> MOTOR = ITEMS.registerSimpleItem("motor");
     public static final DeferredItem<CompostItem> COMPOST = ITEMS.registerItem("compost", CompostItem::new);
 
-    public static final DeferredItem<ShredderUpgradeItem> ADVANCED_SHREDDER_UPGRADE =
-            ITEMS.registerItem("advanced_shredder_upgrade", properties -> new ShredderUpgradeItem(Tier.ADVANCED, properties));
-    public static final DeferredItem<ShredderUpgradeItem> ELITE_SHREDDER_UPGRADE =
-            ITEMS.registerItem("elite_shredder_upgrade", properties -> new ShredderUpgradeItem(Tier.ELITE, properties));
+    public static final DeferredItem<UpgradeItem> ADVANCED_UPGRADE =
+            ITEMS.registerItem("advanced_upgrade", properties -> new UpgradeItem(Tier.ADVANCED, properties));
+    public static final DeferredItem<UpgradeItem> ELITE_UPGRADE =
+            ITEMS.registerItem("elite_upgrade", properties -> new UpgradeItem(Tier.ELITE, properties));
 
     public static final DeferredItem<Item> SHREDDED_WASTE = ITEMS.registerSimpleItem("shredded_waste");
+    public static final Map<Metal, DeferredItem<Item>> SCRAPS = new EnumMap<>(Metal.class);
+
+    static {
+        for (Metal metal : Metal.values()) {
+            SCRAPS.put(metal, ITEMS.registerSimpleItem(metal.getSerializedName() + "_scrap"));
+        }
+        for (String tier : List.of("advanced", "elite")) {
+            ITEMS.addAlias(Biogenic.id(tier + "_shredder_upgrade"), Biogenic.id(tier + "_upgrade"));
+        }
+    }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()

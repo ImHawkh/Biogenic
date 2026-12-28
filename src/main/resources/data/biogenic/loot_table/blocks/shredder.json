@@ -20,7 +20,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "biogenic:advanced_shredder_upgrade"
+          "name": "biogenic:advanced_upgrade"
         }
       ],
       "conditions": [
@@ -53,7 +53,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "biogenic:elite_shredder_upgrade"
+          "name": "biogenic:elite_upgrade"
         }
       ],
       "conditions": [

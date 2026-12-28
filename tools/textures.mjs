@@ -39,6 +39,7 @@ class Image {
 
 const M = { hi: "#7d8a86", light: "#65716d", base: "#525d5a", dark: "#3f4846", deep: "#2b3230" };
 const GREEN = { hi: "#c6f56a", base: "#86cf35", dark: "#4c8a1f" };
+const SMOKE = { hi: "#dfeaf1", base: "#9fb4c4", dark: "#5d7181" };
 const COPPER = { hi: "#f0a071", base: "#c8704a", dark: "#8a4530" };
 
 const G_STEEL = { d: "#4a5350", b: "#8b9793", h: "#c9d3cf" };
@@ -54,10 +55,11 @@ glass.save("block/plant_glass");
 // Controllers: dark screen with an icon, status lamps below.
 const LEAF = ["....gg..", "..ggGg..", ".gGGGg..", ".gGgGg..", ".ggGgg..", "..gGg...", "...g....", "..g....."];
 const BOLT = ["....yy..", "...yY...", "..yY....", ".yYYYy..", "...Yy...", "..yy....", ".yy.....", ".y......"];
-for (const [name, icon] of [["digester_controller", LEAF], ["power_plant_controller", BOLT]]) {
+const FIRE = ["...f....", "...ff...", "..fff.f.", ".ffFf.f.", ".fFFfff.", "ffFyFff.", ".fFyyFf.", "..fFFf.."];
+for (const [name, icon] of [["incinerator_controller", FIRE], ["digester_controller", LEAF], ["power_plant_controller", BOLT]]) {
   for (const on of [false, true]) {
     const image = casing(5).rect(3, 2, 10, 10, M.deep).rect(4, 3, 8, 8, on ? "#16301a" : "#161c1a");
-    image.art(icon, on ? { g: GREEN.base, G: GREEN.hi, y: "#ffb52e", Y: "#ffe98a" } : { g: "#3f5a33", G: "#567a43", y: "#6b5527", Y: "#8b7340" }, 4, 3);
+    image.art(icon, on ? { g: GREEN.base, G: GREEN.hi, y: "#ffb52e", Y: "#ffe98a", ...(icon === FIRE && { f: "#d8382a", F: "#ff8c2e", y: "#ffe98a" }) } : { f: "#5e2f28", F: "#7a4a2c", g: "#3f5a33", G: "#567a43", y: "#6b5527", Y: "#8b7340" }, 4, 3);
     image.px(4, 13, on ? GREEN.hi : "#6e2c24").px(5, 13, on ? GREEN.base : "#53211b").rect(8, 13, 4, 1, M.deep);
     image.save("block/" + name + (on ? "_on" : ""));
   }
@@ -103,6 +105,16 @@ let s = 77; const next = n => (s = (s * 1103515245 + 12345) & 0x7fffffff, (s >> 
 for (const c of ["#7a9a35", "#567226", "#a8573f", "#c98a5a", "#3d3220", "#8fae45", "#6e3b2c", "#d6b46a"]) for (let i = 0; i < 6; i++) { const x = next(16), y = next(16); trash.px(x, y, c).px((x + 1) % 16, y, c).px(x, (y + 1) % 16, c); }
 trash.save("block/trash_fill");
 new Image().rect(0, 0, 16, 16, "#a5d94ac0").noise(30, 9).save("block/biogas");
+new Image().rect(0, 0, 16, 16, "#9fb4c4c0").noise(30, 9).save("block/carbon_dioxide");
+// Stacked wood in the incinerator, glowing while it burns.
+for (const [name, bark, wood, core, gap] of [["fuel_fill", "#5b4527", "#a98552", "#c9a56c", "#2a2015"], ["fuel_fill_burning", "#8a2f12", "#f0862a", "#ffd65a", "#ff5a1c"]]) {
+  const pile = new Image().rect(0, 0, 16, 16, gap);
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 5; i++) {
+    const x = i * 4 - (row % 2) * 2, y = row * 4;
+    pile.rect(x + 1, y, 2, 4, bark).rect(x, y + 1, 4, 2, bark).rect(x + 1, y + 1, 2, 2, wood).px(x + 1 + (row + i) % 2, y + 1, core);
+  }
+  pile.noise(26, 31).save("block/" + name);
+}
 
 // Items
 const G = { d: "#4a5350", b: "#8b9793", h: "#c9d3cf", c: COPPER.base, C: COPPER.hi, k: "#2b3230" };
@@ -163,31 +175,71 @@ const rollers = (f, trim) => {
   }
   return outlet(image);
 };
-TIERS.forEach(([size, trim], tier) => {
-  rollers(0, trim).save("block/" + size + "shredder_top");
-  const spin = new Image(16, 64);
-  for (let f = 0; f < 4; f++) rollers(f, trim).d.copy(spin.d, f * 16 * 16 * 4);
-  spin.save("block/" + size + "shredder_top_on");
-  fs.writeFileSync(path.join(OUT, "block/" + size + "shredder_top_on.png.mcmeta"), JSON.stringify({ animation: { frametime: [6, 3, 2][tier] } }) + "\n");
-  for (const on of [false, true]) {
-    port("#f0a030", "#9a5f14", 19, trim).art(["..ww..", ".wwww.", "wwwwww", "..ww..", "..ww.."], { w: "#ffe7bd" }, 5, 6).px(13, 2, on ? GREEN.hi : "#6e2c24").save("block/" + size + "shredder_front" + (on ? "_on" : ""));
+// Dismantler: a turning saw blade.
+const saw = (f, trim) => {
+  const image = framed(casing(31), trim).rect(2, 2, 12, 12, "#151a19");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy), turn = ((Math.atan2(dy, dx) / Math.PI * 4 + f / 4) % 1 + 1) % 1;
+    if (r < 4.6 + turn * 1.6) image.px(x, y, r < 1.2 ? "#20262a" : r < 2.3 ? COPPER.base : r > 4.4 ? G_STEEL.h : turn < 0.3 ? G_STEEL.d : G_STEEL.b);
   }
-  framed(casing(20), trim).rect(3, 3, 10, 10, M.deep).rect(4, 4, 8, 8, M.base).rect(4, 4, 8, 1, M.light).art(["..kk..", ".kbbk.", "kbkkbk", "kbkkbk", ".kbbk.", "..kk.."], { k: G_STEEL.d, b: G_STEEL.h }, 5, 5).save("block/" + size + "shredder_side");
+  return outlet(image);
+};
+// Recycler: a melting pot, the metal glows while it works.
+const pot = (f, trim, on) => {
+  const image = framed(casing(32), trim);
+  const glow = ["#ffe27a", "#ffb52e", "#f0801c", "#d8541a"], cold = ["#4a4038", "#40372f", "#383029", "#302924"];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const r = Math.hypot(x - 7.5, y - 7.5);
+    if (r < 6.2) image.px(x, y, r > 5 ? "#23262b" : (on ? glow : cold)[Math.floor((Math.sin(x * 1.1 + f * Math.PI / 2) + Math.cos(y * 1.3 - f * Math.PI / 2) + 2) * 0.99)]);
+  }
+  return outlet(image);
+};
+// Press: two jaws squeeze a diamond.
+const jaws = (f, trim, on) => {
+  const image = framed(casing(33), trim).rect(2, 2, 12, 12, "#151a19");
+  const closed = [0, 1, 2, 1][f];
+  image.art(["..hh..", ".hbbd.", "hbbbbd", ".bbbd.", "..bd..", "..d..."], on ? { h: "#d8fffb", b: "#5fe0d6", d: "#23938f" } : { h: "#6f8f8c", b: "#48706d", d: "#2c4a48" }, 5, 5);
+  for (const x of [2, 11 - closed]) image.rect(x, 3, 3 + closed, 10, G_STEEL.b).rect(x, 3, 3 + closed, 1, G_STEEL.h).rect(x, 12, 3 + closed, 1, G_STEEL.d);
+  image.rect(4 + closed, 3, 1, 10, G_STEEL.h).rect(11 - closed, 3, 1, 10, G_STEEL.d);
+  return outlet(image);
+};
+const SIDES = {
+  diamond_press: [["..hh..", ".hbbd.", "hbbbbd", ".bbbd.", "..bd..", "..d..."], { h: "#d8fffb", b: "#5fe0d6", d: "#23938f" }],
+  shredder: [["..kk..", ".kbbk.", "kbkkbk", "kbkkbk", ".kbbk.", "..kk.."], { k: G_STEEL.d, b: G_STEEL.h }],
+  dismantler: [["h....h", ".h..h.", "..hh..", "..hh..", ".k..k.", "k....k"], { h: G_STEEL.h, k: COPPER.base }],
+  metal_recycler: [["..f...", "..ff..", ".fFf..", ".fFFf.", "fFyyFf", ".fyyf."], { f: "#d8541a", F: "#ffb52e", y: "#ffe98a" }] };
+TIERS.forEach(([size, trim], tier) => {
+  for (const [name, top] of Object.entries({ shredder: rollers, dismantler: saw, metal_recycler: pot, diamond_press: jaws })) {
+    top(0, trim, false).save("block/" + size + name + "_top");
+    const moving = new Image(16, 64);
+    for (let f = 0; f < 4; f++) top(f, trim, true).d.copy(moving.d, f * 16 * 16 * 4);
+    moving.save("block/" + size + name + "_top_on");
+    fs.writeFileSync(path.join(OUT, "block/" + size + name + "_top_on.png.mcmeta"), JSON.stringify({ animation: { frametime: [6, 3, 2][tier] * (name === "metal_recycler" || name === "diamond_press" ? 2 : 1), ...(name === "metal_recycler" && { interpolate: true }) } }) + "\n");
+    framed(casing(20), trim).rect(3, 3, 10, 10, M.deep).rect(4, 4, 8, 8, M.base).rect(4, 4, 8, 1, M.light).art(...SIDES[name], 5, 5).save("block/" + size + name + "_side");
+  }
+  for (const on of [false, true]) {
+    port("#f0a030", "#9a5f14", 19, trim).art(["..ww..", ".wwww.", "wwwwww", "..ww..", "..ww.."], { w: "#ffe7bd" }, 5, 6).px(13, 2, on ? GREEN.hi : "#6e2c24").save("block/" + size + "machine_front" + (on ? "_on" : ""));
+  }
   // A plate with one arrow for each step up.
   if (trim) {
     const plate = new Image().rect(2, 2, 12, 12, M.base).frame(2, 2, 12, 12, trim.hi, trim.dark).frame(3, 3, 10, 10, trim.base, trim.base);
     for (let i = 0; i < tier; i++) plate.art([".ww.", "wwww", "w..w"], { w: trim.hi }, 6, (tier === 1 ? 6 : 5) + i * 4);
-    plate.save("item/" + size + "shredder_upgrade");
+    plate.save("item/" + size + "upgrade");
   }
 });
+for (const [name, h, b, d, k] of [["iron", "#f2f2f2", "#c2c2c2", "#868686", "#4c4c4c"], ["gold", "#fff3a0", "#f2c637", "#c08a1c", "#744d0c"], ["copper", "#ffb48e", "#d9734e", "#a64a33", "#5f2618"]]) {
+  new Image().art(["..............", "....kk........", "...khhk..kk...", "...khbbkkhhk..", "....kbbdkhbdk.", "..kkkkbdk.kbdk", ".khhhbkkk..kk.", ".kbbbbbdk.....", "..kkddddkkkk..", "....kkkkhhhbk.", "...khhkkhbbdk.", "..khbbdkkddk..", "...kddk..kk...", "....kk........"], { h, b, d, k }, 1, 1).save("item/" + name + "_scrap");
+}
 
 // Tank and battery show their contents on three sides, the front gives.
 for (let fill = 0; fill <= 8; fill++) {
-  const tank = casing(21).rect(4, 2, 8, 12, "#26312d").frame(3, 1, 10, 14, M.deep, M.hi);
-  for (let y = 0; y < Math.round(fill * 1.5); y++) tank.rect(4, 13 - y, 8, 1, GREEN.base).rect(5, 13 - y, 1, 1, GREEN.hi).rect(11, 13 - y, 1, 1, GREEN.dark);
-  if (fill) tank.rect(4, 14 - Math.round(fill * 1.5), 8, 1, GREEN.hi);
-  for (let y = 4; y < 13; y += 3) tank.rect(9, y, 3, 1, "#dff3ec50");
-  tank.save("block/gas_tank_side_" + fill);
+  for (const [look, gas] of [["", GREEN], ["_carbon_dioxide", SMOKE]]) {
+    const tank = casing(21).rect(4, 2, 8, 12, "#26312d").frame(3, 1, 10, 14, M.deep, M.hi);
+    for (let y = 0; y < Math.round(fill * 1.5); y++) tank.rect(4, 13 - y, 8, 1, gas.base).rect(5, 13 - y, 1, 1, gas.hi).rect(11, 13 - y, 1, 1, gas.dark);
+    if (fill) tank.rect(4, 14 - Math.round(fill * 1.5), 8, 1, gas.hi);
+    for (let y = 4; y < 13; y += 3) tank.rect(9, y, 3, 1, "#dff3ec50");
+    tank.save("block/gas_tank_side" + look + "_" + fill);
+  }
   const battery = casing(22).rect(4, 2, 8, 12, "#23201f").frame(3, 1, 10, 14, M.deep, M.hi);
   for (let i = 0; i < 4; i++) {
     const half = fill - i * 2;
@@ -221,6 +273,8 @@ const menu = (grow = 0) => {
 const slot = (g, x, y, w = 16, h = 16) => g.rect(x - 1, y - 1, w + 2, h + 2, PANEL.slot).rect(x - 1, y - 1, w + 1, 1, PANEL.slotDark).rect(x - 1, y - 1, 1, h + 1, PANEL.slotDark).rect(x, y + h, w + 1, 1, PANEL.hi).rect(x + w, y, 1, h + 1, PANEL.hi);
 const gauge = (g, x, y) => slot(g, x, y, 14, 50).rect(x, y, 14, 50, "#262b2a");
 const arrow = (g, x, y, c) => { g.rect(x, y + 6, 14, 4, c); for (let i = 0; i < 8; i++) g.rect(x + 14 + i, y + i, 1, 16 - 2 * i, c); };
+/** Turns the green gauge filling into the gray one for carbon dioxide. */
+const smoke = g => { for (let y = 0; y < 50; y++) g.rect(176, y, 14, 1, y % 10 === 9 ? SMOKE.dark : SMOKE.base).rect(178, y, 2, 1, SMOKE.hi); };
 const digester = menu(18);
 for (let i = 0; i < 12; i++) slot(digester, 8 + i % 4 * 18, 18 + Math.floor(i / 4) * 18);
 slot(digester, 83, 18, 6, 52);
@@ -236,17 +290,27 @@ gauge(plant, 26, 18); gauge(plant, 136, 18);
 const FLAME = [".......f........", ".......ff.......", "......fff.......", "......ffff......", ".....fffff..f...", "..f..ffFfff.f...", "..f.ffFFfffff...", "..ffffFFFffff...", "..fffFFFFFfff...", ".fffFFyyFFFfff..", ".fffFyyyyFFfff..", ".ffFFyyyyFFfff..", "..fFFyyyyyFff...", "..ffFFyyyFFff...", "...ffFFFFFff....", ".....fffff......"];
 plant.art(FLAME, { f: PANEL.slot, F: PANEL.slot, y: PANEL.slot }, 80, 24).art(FLAME, { f: "#3f8f2a", F: GREEN.base, y: "#f2ffb8" }, 176, 52);
 plant.save("gui/power_plant");
+const incinerator = menu(18);
+for (let i = 0; i < 12; i++) slot(incinerator, 8 + i % 4 * 18, 18 + Math.floor(i / 4) * 18);
+slot(incinerator, 83, 18, 6, 52);
+gauge(incinerator, 128, 18); gauge(incinerator, 154, 18);
+smoke(incinerator);
+incinerator.art(FLAME, { f: PANEL.slot, F: PANEL.slot, y: PANEL.slot }, 100, 36).art(FLAME, { f: "#d8382a", F: "#ff8c2e", y: "#ffe98a" }, 176, 52);
+incinerator.save("gui/incinerator");
 
 /** Empty window of any size. */
 const panel = (g, w, h) => g.rect(1, 1, w - 2, h - 2, PANEL.base).rect(2, 0, w - 5, 1, "#000000").rect(0, 2, 1, h - 5, "#000000")
   .rect(3, h - 1, w - 5, 1, "#000000").rect(w - 1, 3, 1, h - 5, "#000000").px(1, 1, "#000000").px(w - 2, h - 2, "#000000").px(w - 3, 1, "#000000").px(w - 2, 2, "#000000")
   .px(1, h - 3, "#000000").px(2, h - 2, "#000000").px(w - 2, 1, "#00000000").px(1, h - 2, "#00000000")
   .rect(2, 1, w - 5, 2, PANEL.hi).rect(1, 2, 2, h - 5, PANEL.hi).rect(3, h - 3, w - 5, 2, PANEL.dark).rect(w - 3, 3, 2, h - 5, PANEL.dark);
-const shredder = menu();
-for (let i = 0; i < 9; i++) slot(shredder, 26 + i % 3 * 18, 18 + Math.floor(i / 3) * 18);
-for (let i = 0; i < 3; i++) slot(shredder, 122, 18 + i * 18);
-gauge(shredder, 154, 18); arrow(shredder, 88, 36, PANEL.slot); arrow(shredder, 176, 52, GREEN.base);
-shredder.save("gui/shredder");
+for (const name of ["machine", "diamond_press"]) {
+  const machine = menu();
+  for (let i = 0; i < 9; i++) slot(machine, 26 + i % 3 * 18, 18 + Math.floor(i / 3) * 18);
+  for (let i = 0; i < 3; i++) slot(machine, 122, 18 + i * 18);
+  gauge(machine, 154, 18); arrow(machine, 88, 36, PANEL.slot); arrow(machine, 176, 52, GREEN.base);
+  if (name === "diamond_press") { gauge(machine, 8, 18); smoke(machine); }
+  machine.save("gui/" + name);
+}
 panel(new Image(256, 256), 176, 50).save("gui/collector");
 const scanner = panel(new Image(256, 512), 194, 222);
 for (let row = 0; row < 3; row++) for (let c = 0; c < 9; c++) slot(scanner, 17 + c * 18, 140 + row * 18);
